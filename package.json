@@ -1,0 +1,12 @@
+{
+  "name": "floor-quiz-45",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "45秒画像クイズ",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

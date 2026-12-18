@@ -1,0 +1,200 @@
+// 永続化（IndexedDB）。起動時に全件をメモリへ読み、変更は1件ずつ書き込む。
+import { normalizeName } from './images.js';
+
+const TABLES = ['genres', 'plays', 'genreLog', 'kv'];
+let db = null;
+let onError = () => {};
+
+export const state = {
+  genres: new Map(),
+  plays: [],
+  genreLog: [],
+  players: [],
+  settings: { provider: 'auto', tavilyKey: '', muted: false },
+  deletedGenres: {}, // 同梱データの復活を防ぐための削除記録 { id: 削除日時 }
+};
+
+export const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+const asPromise = (req) => new Promise((resolve, reject) => {
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+
+function write(table, action, value) {
+  if (!db) return;
+  try {
+    const tx = db.transaction(table, 'readwrite');
+    tx.onabort = () => onError(tx.error);
+    tx.objectStore(table)[action](value);
+  } catch (e) {
+    onError(e);
+  }
+}
+
+const saveKv = (id) => write('kv', 'put', { id, value: state[id] });
+
+export async function openStore(errorHandler) {
+  onError = errorHandler;
+  try {
+    const req = indexedDB.open('floor-quiz-45', 1);
+    req.onupgradeneeded = () => TABLES.forEach((t) => req.result.createObjectStore(t, { keyPath: 'id' }));
+    db = await asPromise(req);
+    const [genres, plays, genreLog, kv] = await Promise.all(
+      TABLES.map((t) => asPromise(db.transaction(t).objectStore(t).getAll())));
+    genres.forEach((g) => state.genres.set(g.id, g));
+    state.plays = plays;
+    state.genreLog = genreLog;
+    kv.forEach(({ id, value }) => {
+      state[id] = id === 'settings' ? { ...state.settings, ...value } : value;
+    });
+  } catch (e) {
+    onError(e);
+  }
+  await mergeBundledGenres();
+}
+
+/** リポジトリ同梱の data/genres.json を取り込む。端末側の方が新しければ端末側を残す。 */
+async function mergeBundledGenres() {
+  try {
+    const res = await fetch('data/genres.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    for (const g of sanitizeGenres((await res.json()).genres)) {
+      if ((state.deletedGenres[g.id] ?? '') >= g.updatedAt) continue;
+      if ((state.genres.get(g.id)?.updatedAt ?? '') < g.updatedAt) putGenre(g);
+    }
+  } catch { /* 同梱データは任意 */ }
+}
+
+function putGenre(genre) {
+  state.genres.set(genre.id, genre);
+  write('genres', 'put', genre);
+}
+
+/** 画像の変更など、履歴に残さない保存。 */
+export function touchGenre(genre) {
+  if (state.genres.get(genre.id) !== genre) return; // 処理中に削除された
+  genre.updatedAt = new Date().toISOString();
+  putGenre(genre);
+}
+
+function logGenre(action, genre, user) {
+  const row = {
+    id: newId(), at: new Date().toISOString(), user, action,
+    genreId: genre.id, genreName: genre.name, itemCount: genre.items.length,
+  };
+  state.genreLog.push(row);
+  write('genreLog', 'put', row);
+}
+
+export function parseItems(text) {
+  const seen = new Set();
+  return text.split(/\r?\n/).map((s) => s.trim()).filter((s) => {
+    const key = s.normalize('NFKC').toLowerCase();
+    return s && !seen.has(key) && seen.add(key);
+  });
+}
+
+export function saveGenre({ id, name, hint, itemNames, user }) {
+  const existing = id && state.genres.get(id);
+  const genre = existing || { id: newId(), createdAt: new Date().toISOString(), items: [] };
+  const old = new Map(genre.items.map((i) => [i.name, i]));
+  genre.name = name;
+  genre.hint = hint;
+  genre.items = itemNames.map((n) => old.get(n) ?? { id: newId(), name: n, image: null, review: false, candidates: [] });
+  state.genres.set(genre.id, genre);
+  touchGenre(genre);
+  addPlayer(user);
+  logGenre(existing ? '編集' : '追加', genre, user);
+  return genre;
+}
+
+export function deleteGenre(genre, user) {
+  state.genres.delete(genre.id);
+  write('genres', 'delete', genre.id);
+  state.deletedGenres[genre.id] = new Date().toISOString();
+  saveKv('deletedGenres');
+  logGenre('削除', genre, user);
+}
+
+export function addPlay(row) {
+  const play = { id: newId(), at: new Date().toISOString(), ...row };
+  state.plays.push(play);
+  write('plays', 'put', play);
+}
+
+export function addPlayer(name) {
+  if (!name || state.players.includes(name)) return;
+  state.players.push(name);
+  saveKv('players');
+}
+
+export function removePlayer(name) {
+  state.players = state.players.filter((p) => p !== name);
+  saveKv('players');
+}
+
+export function updateSettings(patch) {
+  Object.assign(state.settings, patch);
+  saveKv('settings');
+}
+
+export const playableItems = (genre) => genre.items.filter((i) => i.image && !i.review);
+export const genreNameTaken = (name, exceptId) =>
+  [...state.genres.values()].some((g) => g.id !== exceptId && normalizeName(g.name) === normalizeName(name));
+
+// ---- 書き出し / 読み込み ----
+
+const str = (v, max = 200) => (typeof v === 'string' ? v.slice(0, max) : '');
+const num = (v) => (Number.isFinite(v) ? v : 0);
+const date = (v) => (Number.isNaN(Date.parse(v)) ? new Date(0) : new Date(v)).toISOString();
+const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+
+export function sanitizeGenres(input) {
+  return list(input).filter((g) => str(g.name) && str(g.id)).map((g) => ({
+    id: str(g.id), name: str(g.name), hint: str(g.hint),
+    createdAt: date(g.createdAt), updatedAt: date(g.updatedAt),
+    items: list(g.items).filter((i) => str(i.name)).map((i) => ({
+      id: str(i.id) || newId(), name: str(i.name), review: i.review === true, candidates: [],
+      image: /^(https?:|data:image\/)/.test(i.image?.url ?? '')
+        ? { url: i.image.url, label: str(i.image.label, 500), source: str(i.image.source) } : null,
+    })),
+  }));
+}
+
+export function exportGenres() {
+  return { genres: sanitizeGenres([...state.genres.values()]) };
+}
+
+/** APIキーは含めない。 */
+export function exportAll() {
+  return { ...exportGenres(), plays: state.plays, genreLog: state.genreLog, players: state.players };
+}
+
+/** 既存データに追加する。同じIDのジャンルは新しい方を残す。 */
+export function importData(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.genres)) throw new Error('このアプリのデータ形式ではありません');
+  let genres = 0;
+  for (const g of sanitizeGenres(data.genres)) {
+    if ((state.genres.get(g.id)?.updatedAt ?? '') >= g.updatedAt) continue;
+    putGenre(g);
+    genres++;
+  }
+  const merge = (table, rows) => {
+    const known = new Set(state[table].map((r) => r.id));
+    const fresh = rows.filter((r) => r.id && !known.has(r.id));
+    fresh.forEach((r) => { state[table].push(r); write(table, 'put', r); });
+    return fresh.length;
+  };
+  const plays = merge('plays', list(data.plays).map((p) => ({
+    id: str(p.id), at: date(p.at), player: str(p.player), genreId: str(p.genreId), genreName: str(p.genreName),
+    correct: num(p.correct), wrong: num(p.wrong), passed: num(p.passed), asked: num(p.asked), total: num(p.total),
+    cleared: p.cleared === true, remaining: num(p.remaining),
+  })));
+  merge('genreLog', list(data.genreLog).map((r) => ({
+    id: str(r.id), at: date(r.at), user: str(r.user), action: str(r.action),
+    genreId: str(r.genreId), genreName: str(r.genreName), itemCount: num(r.itemCount),
+  })));
+  (Array.isArray(data.players) ? data.players : []).forEach((p) => addPlayer(str(p, 30)));
+  return { genres, plays };
+}

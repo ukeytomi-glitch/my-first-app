@@ -1,0 +1,402 @@
+import { play, setMuted, unlockAudio } from './audio.js';
+import { runGame } from './game.js';
+import { PROVIDERS, buildQuery, fileToDataUrl, findImage, loadImage, mapLimit, searchImages } from './images.js';
+import {
+  addPlayer, deleteGenre, exportAll, exportGenres, genreNameTaken, importData, openStore, parseItems,
+  playableItems, removePlayer, saveGenre, state, touchGenre, updateSettings,
+} from './store.js';
+import { button, download, field, formatDate, h, picture, toast } from './ui.js';
+
+const app = document.getElementById('app');
+const session = { player: '', genreId: null }; // 今の挑戦者と選択中のジャンル
+const jobs = new Map(); // 画像取得中のジャンル: id → { done, total }
+let current = { view: null, arg: null };
+let stopGame = null;
+
+const NAV = { home: 'プレイ', genres: 'ジャンル', history: '履歴', settings: '設定' };
+const views = { home, game, result, genres, genreForm, genreImages, history, settings };
+
+function go(view, arg) {
+  stopGame?.();
+  stopGame = null;
+  current = { view, arg };
+  document.body.classList.toggle('playing', view === 'game');
+  const tab = { genreForm: 'genres', genreImages: 'genres', result: 'home' }[view] ?? view;
+  document.getElementById('nav').replaceChildren(...Object.entries(NAV).map(([id, label]) =>
+    h('button', { type: 'button', 'aria-current': id === tab && 'page', onclick: () => go(id) }, label)));
+  views[view](arg);
+  window.scrollTo(0, 0);
+}
+
+const render = (...nodes) => app.replaceChildren(...nodes.flat().filter(Boolean));
+const genreList = () => [...state.genres.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+
+// ---- プレイ ----
+
+function home() {
+  const nameInput = h('input', {
+    value: session.player, placeholder: '新しい名前を入力', maxlength: 30, 'aria-label': 'プレイヤー名',
+    oninput: () => { session.player = nameInput.value.trim(); sync(); },
+  });
+  const chips = h('div', { class: 'row' });
+  const floor = h('div', { class: 'floor' });
+  const startButton = button('開始', start, 'primary big');
+  const note = h('p', { class: 'dim' });
+
+  function sync() {
+    chips.replaceChildren(...state.players.map((p) => h('button', {
+      type: 'button', class: 'chip', 'aria-pressed': String(p === session.player),
+      onclick: () => { session.player = p; nameInput.value = p; sync(); },
+    }, p)));
+    floor.replaceChildren(...genreList().map((g) => {
+      const n = playableItems(g).length;
+      return h('button', {
+        type: 'button', class: 'tile', disabled: !n, 'aria-pressed': String(g.id === session.genreId),
+        onclick: () => { session.genreId = g.id; sync(); },
+      }, h('strong', {}, g.name), h('span', { class: 'dim' }, n ? `${n}問` : '使える画像がありません'));
+    }));
+    const genre = state.genres.get(session.genreId);
+    const ready = genre && playableItems(genre).length > 0;
+    startButton.disabled = !session.player || !ready;
+    note.textContent = !session.player ? 'プレイヤー名を決めてください' : !ready ? 'ジャンルを選んでください' : `${session.player} さんが「${genre.name}」に挑戦`;
+  }
+
+  function start() {
+    unlockAudio();
+    addPlayer(session.player);
+    go('game');
+  }
+
+  sync();
+  render(
+    h('section', { class: 'stack' }, h('h2', {}, '挑戦者'), chips, nameInput),
+    h('section', { class: 'stack' }, h('h2', {}, 'ジャンル'),
+      state.genres.size ? floor : h('div', { class: 'empty' },
+        h('p', {}, 'ジャンルがまだありません。お題を登録すると画像を自動で集めます。'),
+        button('ジャンルを作る', () => go('genreForm'), 'primary'))),
+    state.genres.size > 0 && h('div', { class: 'row' }, startButton, note),
+  );
+}
+
+function game() {
+  stopGame = runGame(app, {
+    genre: state.genres.get(session.genreId),
+    player: session.player,
+    onFinish: (record) => go('result', record),
+    onAbort: (message) => { go('home'); if (message) toast(message); },
+  });
+}
+
+function result(r) {
+  render(h('section', { class: 'result' },
+    h('div', { class: 'headline' }, r.cleared ? 'CLEAR!!' : 'TIME UP'),
+    h('p', {}, `${r.player} さん「${r.genreName}」`),
+    h('div', { class: 'num' }, r.correct, h('small', {}, ` 問正解 / ${r.asked}問出題`)),
+    h('p', { class: 'dim' }, `残り ${r.remaining.toFixed(1)}秒　× ${r.wrong}回　パス ${r.passed}回　全${r.total}問`),
+    h('div', { class: 'row' },
+      button('次の挑戦者へ', () => { session.player = ''; go('home'); }, 'primary'),
+      button('同じ人でもう一度', () => { unlockAudio(); go('game'); }),
+      button('ジャンルを変える', () => go('home')),
+      button('履歴を見る', () => go('history')))));
+}
+
+// ---- ジャンル管理 ----
+
+function genres() {
+  render(
+    h('div', { class: 'head' }, h('h1', {}, 'ジャンル'), button('ジャンルを作る', () => go('genreForm'), 'primary')),
+    state.genres.size
+      ? h('div', { class: 'list' }, genreList().map((g) => {
+        const usable = playableItems(g).length;
+        return h('div', {},
+          h('div', {}, h('strong', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable}件`)),
+          h('div', { class: 'row' },
+            button('画像を確認', () => go('genreImages', g.id), 'small'),
+            button('編集', () => go('genreForm', g.id), 'small'),
+            button('削除', () => {
+              const user = askUser();
+              if (user && confirm(`「${g.name}」を削除しますか？プレイ履歴は残ります。`)) {
+                deleteGenre(g, user);
+                genres();
+              }
+            }, 'small danger')));
+      }))
+      : h('div', { class: 'empty' }, 'まだ登録がありません。'),
+  );
+}
+
+function askUser() {
+  const user = session.player || prompt('操作する人の名前を入力してください（更新履歴に残ります）')?.trim().slice(0, 30);
+  return user || null;
+}
+
+function genreForm(id) {
+  const g = state.genres.get(id);
+  const name = h('input', { value: g?.name ?? '', maxlength: 60, required: true, placeholder: '例: ちいかわ' });
+  const hint = h('input', { value: g?.hint ?? '', maxlength: 100, placeholder: '例: 漫画 キャラクター' });
+  const items = h('textarea', { placeholder: 'ハチワレ\nうさぎ\nモモンガ' }, g ? g.items.map((i) => i.name).join('\n') : '');
+  const user = h('input', { value: session.player, maxlength: 30, required: true, list: 'players' });
+  const count = h('span', { class: 'dim' });
+  const updateCount = () => { count.textContent = `${parseItems(items.value).length}件（重複と空行は除きます）`; };
+  items.addEventListener('input', updateCount);
+  updateCount();
+
+  function submit(e) {
+    e.preventDefault();
+    const data = { id, name: name.value.trim(), hint: hint.value.trim(), itemNames: parseItems(items.value), user: user.value.trim() };
+    if (!data.name || !data.user) return toast('ジャンル名と登録者名を入力してください');
+    if (!data.itemNames.length) return toast('お題を1件以上入力してください');
+    if (genreNameTaken(data.name, id)) return toast('同じ名前のジャンルがすでにあります');
+    const contextChanged = g && (g.name !== data.name || g.hint !== data.hint);
+    const genre = saveGenre(data);
+    go('genreImages', genre.id);
+    fetchImages(genre, genre.items.filter((i) => !i.image || (i.review && contextChanged)));
+  }
+
+  render(
+    h('h1', {}, g ? 'ジャンルを編集' : 'ジャンルを作る'),
+    h('form', { class: 'stack', style: 'gap:18px', onsubmit: submit },
+      field('ジャンル名', name),
+      field('検索の補足ワード（任意）', hint, 'ジャンル名と一緒に検索します。「世界の建物」なら「建築」のように、お題の説明文に出てきそうな語が効果的です。'),
+      h('div', { class: 'stack' }, field('お題（1行に1つ）', items), count),
+      field('登録者名', user, '更新履歴に残ります。'),
+      h('datalist', { id: 'players' }, state.players.map((p) => h('option', { value: p }))),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', type: 'submit' }, '保存して画像を取得'),
+        button('キャンセル', () => go('genres')))),
+  );
+}
+
+async function fetchImages(genre, targets) {
+  if (!targets.length || jobs.has(genre.id)) return;
+  const job = { done: 0, total: targets.length };
+  jobs.set(genre.id, job);
+  const refresh = () => { if (current.view === 'genreImages' && current.arg === genre.id) genreImages(genre.id); };
+  const errors = new Set();
+  refresh();
+  try {
+    await mapLimit(targets, 2, async (item) => {
+      const found = await findImage(genre, item.name, state.settings);
+      found.errors.forEach((e) => errors.add(e));
+      if (found.image) {
+        item.image = found.image;
+        item.review = !found.image.confident;
+        item.candidates = found.candidates;
+        touchGenre(genre);
+      }
+      job.done++;
+      refresh();
+    });
+  } finally {
+    jobs.delete(genre.id);
+    refresh();
+  }
+  if (errors.size) toast([...errors].join(' / '));
+}
+
+function genreImages(id) {
+  const g = state.genres.get(id);
+  if (!g) return go('genres');
+  const job = jobs.get(id);
+  const review = g.items.filter((i) => i.image && i.review);
+  const missing = g.items.filter((i) => !i.image);
+  render(
+    h('div', { class: 'head' }, h('h1', {}, g.name),
+      h('div', { class: 'row' },
+        button('編集', () => go('genreForm', id)),
+        button('このジャンルで遊ぶ', () => { session.genreId = id; go('home'); }, 'primary', { disabled: !playableItems(g).length }))),
+    h('div', { class: 'stack' },
+      h('p', { role: 'status' }, job
+        ? `画像を取得しています… ${job.done} / ${job.total}`
+        : `出題できる ${playableItems(g).length}件 / 要確認 ${review.length}件 / 画像なし ${missing.length}件`),
+      review.length > 0 && h('p', { class: 'dim' }, '要確認の画像は、ジャンルとの関連を自動で確認できなかったものです。承認するまで出題されません。'),
+      h('div', { class: 'row' },
+        review.length > 0 && button(`要確認をすべて承認（${review.length}件）`, () => {
+          review.forEach((i) => { i.review = false; });
+          touchGenre(g);
+          genreImages(id);
+        }, 'small'),
+        missing.length > 0 && button('画像なしを再検索', () => fetchImages(g, missing), 'small', { disabled: !!job }),
+        button('全件を検索し直す', () => {
+          if (confirm('手動で選んだ画像も含めて、すべて検索し直します。よろしいですか？')) fetchImages(g, g.items);
+        }, 'small', { disabled: !!job }))),
+    h('div', { class: 'cards' }, g.items.map((item) => {
+      const status = !item.image ? 'none' : item.review ? 'review' : 'ok';
+      return h('div', { class: `card ${status}` },
+        h('button', { type: 'button', class: 'thumb', 'aria-label': `${item.name}の画像を選ぶ`, onclick: () => openPicker(g, item) },
+          item.image ? picture(item.image.url, item.name) : '画像なし'),
+        h('strong', {}, item.name),
+        h('span', { class: 'tag', title: item.image?.label }, { none: '出題されません', review: '要確認', ok: '出題OK' }[status]),
+        h('div', { class: 'row' },
+          status === 'review' && button('承認', () => { item.review = false; touchGenre(g); genreImages(id); }, 'small primary'),
+          button('差し替え', () => openPicker(g, item), 'small')));
+    })),
+  );
+}
+
+function openPicker(genre, item) {
+  const query = h('input', { value: buildQuery(genre, item.name), 'aria-label': '検索語' });
+  const provider = h('select', { 'aria-label': '検索先' },
+    Object.entries(PROVIDERS).map(([id, label]) => h('option', { value: id, selected: id === state.settings.provider }, label)));
+  const url = h('input', { type: 'url', placeholder: 'https://…', 'aria-label': '画像のURL' });
+  const message = h('p', { class: 'dim', role: 'status' });
+  const grid = h('div', { class: 'cards' });
+  const dialog = h('dialog', { onclose: () => dialog.remove() });
+
+  function apply(image) {
+    item.image = image && { url: image.url, label: image.label, source: image.source };
+    item.review = false;
+    touchGenre(genre);
+    dialog.close();
+    if (current.view === 'genreImages') genreImages(genre.id);
+  }
+
+  function showCandidates(list) {
+    item.candidates = list;
+    grid.replaceChildren(...list.map((c) => {
+      const card = h('div', { class: 'card' },
+        h('button', { type: 'button', class: 'thumb', 'aria-label': `${c.label}を使う`, onclick: () => apply(c) }, picture(c.url, c.label)),
+        h('span', { class: 'tag' }, c.label.slice(0, 60)));
+      card.querySelector('img').addEventListener('error', () => card.remove());
+      return card;
+    }));
+  }
+
+  async function search(e) {
+    e.preventDefault();
+    message.textContent = '検索しています…';
+    const { candidates, errors } = await searchImages(genre, item.name, {
+      ...state.settings, provider: provider.value, customQuery: query.value.trim(),
+    });
+    showCandidates(candidates);
+    message.textContent = [candidates.length ? '使う画像を選んでください。' : '画像が見つかりませんでした。', ...errors].join(' ');
+  }
+
+  async function useUrl(e) {
+    e.preventDefault();
+    const value = url.value.trim();
+    if (!/^https?:\/\//.test(value) || !(await loadImage(value))) {
+      message.textContent = 'このURLの画像は表示できませんでした。';
+      return;
+    }
+    apply({ url: value, label: 'URL指定', source: 'url' });
+  }
+
+  async function useFile(e) {
+    if (!e.target.files[0]) return;
+    try {
+      apply({ url: await fileToDataUrl(e.target.files[0]), label: 'アップロード', source: 'upload' });
+    } catch (err) {
+      message.textContent = err.message;
+    }
+  }
+
+  dialog.append(h('div', { class: 'stack', style: 'gap:16px' },
+    h('div', { class: 'head' }, h('h2', {}, `「${item.name}」の画像`), button('閉じる', () => dialog.close(), 'small')),
+    h('form', { class: 'row', onsubmit: search }, query, provider, h('button', { class: 'btn primary', type: 'submit' }, '検索')),
+    message, grid,
+    h('form', { class: 'row', onsubmit: useUrl }, url, h('button', { class: 'btn', type: 'submit' }, 'URLの画像を使う')),
+    field('手元の画像を使う', h('input', { type: 'file', accept: 'image/*', onchange: useFile })),
+    item.image && h('div', {}, button('画像を外す（出題しない）', () => apply(null), 'small danger'))));
+  if (item.candidates?.length) {
+    message.textContent = '前回の検索候補です。';
+    showCandidates(item.candidates);
+  }
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+// ---- 履歴 ----
+
+const table = (heads, rows) => (rows.length
+  ? h('div', { class: 'table' }, h('table', {},
+    h('thead', {}, h('tr', {}, heads.map((t) => h('th', {}, t)))),
+    h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c, i) => h('td', { class: i === 1 || i === 2 ? 'wrap' : '' }, String(c))))))))
+  : h('div', { class: 'empty' }, 'まだ記録がありません。'));
+
+const newestFirst = (list) => [...list].sort((a, b) => b.at.localeCompare(a.at));
+
+function history(filter = { player: '', genre: '' }) {
+  const unique = (key) => [...new Set(state.plays.map((p) => p[key]))].sort((a, b) => a.localeCompare(b, 'ja'));
+  const select = (key, all, options) => h('select', { 'aria-label': all, onchange: (e) => history({ ...filter, [key]: e.target.value }) },
+    h('option', { value: '' }, all), options.map((o) => h('option', { value: o, selected: o === filter[key] }, o)));
+  const plays = newestFirst(state.plays).filter((p) =>
+    (!filter.player || p.player === filter.player) && (!filter.genre || p.genreName === filter.genre));
+  render(
+    h('h1', {}, '履歴'),
+    h('section', { class: 'stack' }, h('h2', {}, 'プレイ履歴'),
+      state.plays.length > 0 && h('div', { class: 'row' },
+        select('player', 'すべてのプレイヤー', unique('player')), select('genre', 'すべてのジャンル', unique('genreName'))),
+      table(['日時', 'プレイヤー', 'ジャンル', '正解', '出題', 'CLEAR', '残り時間'], plays.map((p) => [
+        formatDate(p.at), p.player, p.genreName, p.correct, `${p.asked} / ${p.total}`, p.cleared ? 'CLEAR' : '—', `${p.remaining.toFixed(1)}秒`]))),
+    h('section', { class: 'stack' }, h('h2', {}, 'ジャンルの追加・更新履歴'),
+      table(['日時', 'ユーザー', 'ジャンル', '操作', 'お題数'], newestFirst(state.genreLog).map((r) => [
+        formatDate(r.at), r.user, r.genreName, r.action, r.itemCount]))),
+  );
+}
+
+// ---- 設定 ----
+
+function settings() {
+  const provider = h('select', { onchange: () => { updateSettings({ provider: provider.value }); toast('保存しました'); } },
+    Object.entries(PROVIDERS).map(([id, label]) => h('option', { value: id, selected: id === state.settings.provider }, label)));
+  const key = h('input', { type: 'password', value: state.settings.tavilyKey, autocomplete: 'off', placeholder: 'tvly-…' });
+  const saveKey = (e) => { e.preventDefault(); updateSettings({ tavilyKey: key.value.trim() }); toast(key.value.trim() ? 'APIキーを保存しました' : 'APIキーを削除しました'); };
+
+  async function load(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const n = importData(JSON.parse(await file.text()));
+      settings();
+      toast(`ジャンル${n.genres}件、プレイ履歴${n.plays}件を取り込みました`);
+    } catch (err) {
+      toast(err instanceof SyntaxError ? 'JSONとして読み込めないファイルです' : err.message);
+    }
+  }
+
+  render(
+    h('h1', {}, '設定'),
+    h('section', { class: 'stack' }, h('h2', {}, '画像検索'),
+      field('検索先', provider, '自動では、APIキーがあればTavilyを使い、見つからないときにWikipediaなどで補います。'),
+      h('form', { class: 'stack', onsubmit: saveKey },
+        field('Tavily APIキー', key, 'このブラウザに暗号化せず保存し、Tavilyにだけ送信します。書き出しファイルには含めません。共用の端末では使用後に空にして保存してください。'),
+        h('div', {}, h('button', { class: 'btn', type: 'submit' }, 'キーを保存')))),
+    h('section', { class: 'stack' }, h('h2', {}, 'プレイヤー'),
+      state.players.length ? h('div', { class: 'row' }, state.players.map((p) =>
+        button(`${p}　×`, () => { removePlayer(p); settings(); }, 'small', { 'aria-label': `${p}を選択肢から外す` })))
+        : h('p', { class: 'dim' }, 'まだ登録がありません。'),
+      h('p', { class: 'dim' }, '選択肢から外しても履歴は残ります。')),
+    h('section', { class: 'stack' }, h('h2', {}, 'データ'),
+      h('p', { class: 'dim' }, 'データはこのブラウザの中だけに保存されます。別の端末へ移すときは書き出して読み込んでください。'),
+      h('div', { class: 'row' },
+        button('すべて書き出す', () => download('floor-quiz-backup.json', exportAll())),
+        button('リポジトリ用 genres.json を書き出す', () => download('genres.json', exportGenres()))),
+      field('ファイルから取り込む', h('input', { type: 'file', accept: '.json,application/json', onchange: load }), '今あるデータは消さずに追加します。')),
+  );
+}
+
+// ---- 起動 ----
+
+const mute = document.getElementById('mute');
+function syncMute() {
+  const { muted } = state.settings;
+  mute.textContent = muted ? '🔇 消音中' : '🔊 音あり';
+  mute.setAttribute('aria-label', muted ? '効果音をオンにする' : '効果音を消す');
+  setMuted(muted);
+}
+mute.addEventListener('click', () => {
+  updateSettings({ muted: !state.settings.muted });
+  syncMute();
+  unlockAudio();
+  play('count');
+  mute.blur();
+});
+document.getElementById('brand').addEventListener('click', () => go('home'));
+
+await openStore((e) => {
+  console.error(e);
+  toast(e?.name === 'QuotaExceededError' ? '保存容量が足りません。画像を減らしてください' : 'データを保存できません。閉じると今回の変更は失われます');
+});
+syncMute();
+go('home');
