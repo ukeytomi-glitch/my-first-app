@@ -4,6 +4,7 @@ import { runGame } from './game.js';
 import {
   PROVIDERS, buildQuery, checkImages, checkTavilyKey, cleanTavilyKey, fileToDataUrl, findImage, isBroken, loadImage, mapLimit, searchImages,
 } from './images.js';
+import { MODES, modeOf } from './round.js';
 import { isDatabaseUrl, startSharing } from './share.js';
 import * as store from './store.js';
 import {
@@ -88,16 +89,21 @@ function home() {
       onclick: () => { session.genreId = g.id; sync(); },
     }, h('strong', {}, g.name), h('span', {}, n ? `${n}問` : '使える画像がありません'));
   });
+  const modes = Object.entries(MODES).map(([id, m]) => h('button', {
+    type: 'button', class: 'mode', onclick: () => { updateSettings({ mode: id }); sync(); },
+  }, h('strong', {}, m.label), h('span', {}, m.text)));
   const startButton = button('スタート', start, 'buzzer');
   const note = h('p', { role: 'status' });
 
   function sync() {
     chips.forEach((c, i) => c.setAttribute('aria-pressed', String(state.players[i] === session.player)));
     tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(list[i].id === session.genreId)));
+    const mode = modeOf(state.settings.mode);
+    modes.forEach((m, i) => m.setAttribute('aria-pressed', String(Object.keys(MODES)[i] === mode)));
     const genre = state.genres.get(session.genreId);
     const ready = genre && playableItems(genre).length > 0;
     startButton.disabled = !session.player || !ready;
-    note.textContent = !session.player ? '挑戦する人を決めてください' : !ready ? 'ジャンルを選んでください' : `${session.player} さんが「${genre.name}」に挑戦`;
+    note.textContent = !session.player ? '挑戦する人を決めてください' : !ready ? 'ジャンルを選んでください' : `${session.player} さんが「${genre.name}」に${MODES[mode].label}挑戦`;
   }
 
   function start() {
@@ -115,6 +121,7 @@ function home() {
       tiles.length ? h('div', { class: 'floor' }, tiles) : h('div', { class: 'empty' },
         h('p', {}, 'ジャンルがまだありません。お題を登録すると画像を自動で集めます。'),
         button('ジャンルを作る', () => go('genreForm'), 'primary'))),
+    tiles.length > 0 && h('section', { class: 'stack' }, h('h2', {}, 'モード'), h('div', { class: 'modes' }, modes)),
     tiles.length > 0 && h('div', { class: 'startbar' }, note, startButton),
   );
 }
@@ -127,6 +134,7 @@ function game() {
   stopGame = runGame(app, {
     genre: state.genres.get(session.genreId),
     player: session.player,
+    mode: modeOf(state.settings.mode),
     onFinish: (record) => go('result', record),
     onAbort: (message) => { go('home'); if (message) toast(message); },
   });
@@ -137,7 +145,7 @@ function result(r) {
     h('div', { class: 'headline' }, r.cleared ? 'クリア！' : '時間切れ'),
     h('h2', {}, `${r.player} さん「${r.genreName}」`),
     h('div', { class: 'num' }, r.correct, h('small', {}, ` 問正解 / ${r.asked}問出題`)),
-    h('p', { class: 'dim' }, `残り ${r.remaining.toFixed(1)}秒　× ${r.wrong}問　パス ${r.passed}問　全${r.total}問`),
+    h('p', { class: 'dim' }, `${MODES[modeOf(r.mode)].label}　残り ${r.remaining.toFixed(1)}秒　× ${r.wrong}問　パス ${r.passed}問　全${r.total}問`),
     h('div', { class: 'row' },
       button('次の挑戦者へ', () => { session.player = ''; go('home'); }, 'primary'),
       button('同じ人でもう一度', () => { unlockAudio(); go('game'); }),
@@ -461,8 +469,8 @@ function history(filter = { player: '', genre: '' }) {
     h('section', { class: 'stack' }, h('h2', {}, 'プレイ履歴'),
       state.plays.length > 0 && h('div', { class: 'row' },
         select('player', 'すべてのプレイヤー', unique('player')), select('genre', 'すべてのジャンル', unique('genreName'))),
-      table(['日時', 'プレイヤー', 'ジャンル', '正解', '出題', '結果', '残り時間'], plays.map((p) => [
-        formatDate(p.at), p.player, p.genreName, p.correct, `${p.asked} / ${p.total}`, p.cleared ? 'クリア' : '時間切れ', `${p.remaining.toFixed(1)}秒`]))),
+      table(['日時', 'プレイヤー', 'ジャンル', 'モード', '正解', '出題', '結果', '残り時間'], plays.map((p) => [
+        formatDate(p.at), p.player, p.genreName, MODES[p.mode]?.label ?? '', p.correct, `${p.asked} / ${p.total}`, p.cleared ? 'クリア' : '時間切れ', `${p.remaining.toFixed(1)}秒`]))),
     h('section', { class: 'stack' }, h('h2', {}, 'ジャンルの追加・更新履歴'),
       table(['日時', 'ユーザー', 'ジャンル', '操作', 'お題数'], newestFirst(state.genreLog).map((r) => [
         formatDate(r.at), r.user, r.genreName, r.action, r.itemCount]))),
@@ -577,13 +585,15 @@ function help() {
     h('section', { class: 'stack guide' }, h('h2', {}, 'ゲームで遊ぶとき'),
       h('p', {}, '画像を見て答える45秒のクイズです。挑戦する人が声に出して答え、進行役がボタンを押します。'),
       steps(
-        '「プレイ」で、挑戦する人とジャンルを選びます。',
+        '「プレイ」で、挑戦する人、ジャンル、モードを選びます。',
         '「スタート」を押すと、3秒のカウントダウンのあとに始まります。',
         '進行役は、答えに合わせて次のボタンを押します。'),
       terms('buttons',
-        ['ok', '◯ 正解', '次の画像へ進みます。答えは画像の下に1秒間出ます。（キーボードはO）'],
+        ['ok', '◯ 正解', '次の画像へ進みます。答えの出方はモードによって違います。（キーボードはO）'],
         ['ng', '× 不正解', '同じ画像のまま、もう一度答えられます。（キーボードはX）'],
         ['ps', 'パス', '画像の下に答えを3秒間出してから、次の画像へ進みます。（キーボードはP）']),
+      h('h3', {}, 'モード'),
+      terms('states', ...Object.values(MODES).map((m) => ['', m.label, m.text])),
       h('h3', {}, 'ルール'),
       notes(
         '45秒のタイマーは、不正解のときも、パスの答えが出ている間も止まりません。残り10秒で時間の表示が赤くなります。',

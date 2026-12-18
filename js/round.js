@@ -3,6 +3,13 @@ export const ROUND_MS = 45_000;
 export const PASS_MS = 3_000;
 export const WARN_MS = 10_000;
 
+/** 遊び方。holdMs は、正解した画像と答えを見せておく時間（その間はタイマーを止める）。 */
+export const MODES = {
+  jikkuri: { label: 'じっくり', holdMs: 1500, text: '正解すると、答えを1.5秒見せてから次へ進みます。その間、時間は止まります。' },
+  gangan: { label: 'ガンガン', holdMs: 0, text: '正解すると、すぐ次の画像へ進みます。前の答えは画像の下に出ます。' },
+};
+export const modeOf = (id) => (Object.hasOwn(MODES, id ?? '') ? id : 'jikkuri');
+
 /**
  * 重みつきシャッフル。weight が大きいものほど前に来やすい（同じ重みなら普通のシャッフルと同じ）。
  * 45秒で全部は出し切れないとき、後ろのお題ほど出題されないため、重みがそのまま出やすさになる。
@@ -16,11 +23,13 @@ export function weightedShuffle(list, rng = Math.random) {
 
 export class Round {
   /** onEvent(type, data): question / correct / wrong / pass / warning / clear / timeup */
-  constructor(items, { now = () => performance.now(), rng = Math.random, onEvent = () => {} } = {}) {
+  constructor(items, { now = () => performance.now(), rng = Math.random, onEvent = () => {}, holdMs = 0 } = {}) {
     if (!items.length) throw new Error('出題できるお題がありません');
     this.queue = weightedShuffle(items, rng);
     this.now = now;
     this.onEvent = onEvent;
+    this.holdMs = holdMs;
+    this.paused = false; // 正解した答えを見せていて、タイマーが止まっているか
     this.index = 0;
     this.correctCount = 0;
     this.wrongCount = 0; // ×を押した回数ではなく、×が付いた問題の数
@@ -47,9 +56,11 @@ export class Round {
     if (this.revealing && this.revealUntil <= t && this.revealUntil < this.endAt) {
       const at = this.revealUntil;
       this.revealUntil = null;
+      this.paused = false;
       this.#advance(at);
       if (this.outcome) return;
     }
+    if (this.paused) return;
     this.remainingMs = Math.max(0, this.endAt - t);
     if (this.remainingMs === 0) {
       this.outcome = 'timeup';
@@ -64,7 +75,13 @@ export class Round {
     if (!this.#accepting()) return;
     this.correctCount++;
     this.onEvent('correct', this.current);
-    this.#advance(this.now());
+    const t = this.now();
+    if (!this.holdMs) return this.#advance(t);
+    // 止めた分だけ終了時刻を延ばすので、残り時間は減らない
+    this.paused = true;
+    this.remainingMs = this.endAt - t;
+    this.revealUntil = t + this.holdMs;
+    this.endAt += this.holdMs;
   }
 
   wrong() {

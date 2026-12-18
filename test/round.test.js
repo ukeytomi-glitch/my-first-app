@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Round, weightedShuffle } from '../js/round.js';
+import { MODES, Round, modeOf, weightedShuffle } from '../js/round.js';
 import { LEVELS } from '../js/store.js';
 
-function setup(count) {
+function setup(count, options = {}) {
   let t = 1000;
   const events = [];
   const items = Array.from({ length: count }, (_, i) => `q${i}`);
-  const round = new Round(items, { now: () => t, onEvent: (type, data) => events.push([type, data]) });
+  const round = new Round(items, { ...options, now: () => t, onEvent: (type, data) => events.push([type, data]) });
   round.start();
   return { round, events, items, advance: (ms) => { t += ms; round.tick(); }, of: (type) => events.filter((e) => e[0] === type) };
 }
@@ -87,4 +87,30 @@ test('不正解は×を押した回数ではなく、問題ごとに数える', 
   assert.equal(s.round.wrongCount, 2);
   s.round.pass(); s.advance(3000); s.round.correct();
   assert.deepEqual([s.round.summary().wrong, s.round.summary().correct, s.round.summary().passed], [2, 2, 1]);
+});
+
+test('じっくりでは、正解の答えを見せる間だけタイマーと操作を止める', () => {
+  const s = setup(3, { holdMs: MODES.jikkuri.holdMs });
+  const first = s.round.current;
+  s.advance(5000); s.round.correct();
+  s.advance(1499); s.round.correct(); s.round.wrong(); s.round.pass();
+  assert.deepEqual([s.round.current, s.round.remainingMs, s.round.correctCount, s.round.wrongCount, s.round.passCount], [first, 40_000, 1, 0, 0]);
+  s.advance(1);
+  assert.notEqual(s.round.current, first);
+  assert.equal(s.round.remainingMs, 40_000);
+  s.advance(1000); assert.equal(s.round.remainingMs, 39_000);
+  s.round.pass(); s.advance(3000); assert.equal(s.round.remainingMs, 36_000); // パスの間は止めない
+});
+
+test('じっくりでも、最後の正解はクリアになり、合計45秒で時間切れになる', () => {
+  const clear = setup(1, { holdMs: 1500 });
+  clear.advance(44_900); clear.round.correct(); clear.advance(1600);
+  assert.deepEqual([clear.round.outcome, clear.round.remainingMs], ['clear', 100]);
+  const late = setup(2, { holdMs: 1500 });
+  late.round.correct(); late.advance(1500); late.advance(44_999); assert.equal(late.round.outcome, null);
+  late.advance(1); assert.equal(late.round.outcome, 'timeup');
+});
+
+test('不明なモードは、じっくりとして扱う', () => {
+  assert.deepEqual(['gangan', undefined, 'toString'].map(modeOf), ['gangan', 'jikkuri', 'jikkuri']);
 });
