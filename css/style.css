@@ -181,6 +181,11 @@ dialog::backdrop { background: #14204ab3; }
   .guide .states { grid-template-columns: 1fr; gap: 0; } .guide .states dd + dt { margin-top: 12px; }
   dialog { padding: 16px; }
 }
+/* スマホではジャンルが増えるとモードが画面の外に出るため、ジャンルのすぐ上に移す */
+@media (max-width: 600px), (max-height: 480px) {
+  .pick-player { order: -2; }
+  .pick-mode { order: -1; }
+}
 /* 横向きのスマホ: 縦の余白を削り、画像と操作ボタンを1画面に収める */
 @media (max-height: 480px) {
   .playing #bar { display: none; }
