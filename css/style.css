@@ -99,6 +99,7 @@ input[type=file] { padding: 7px; }
 .card.review .thumb { border-color: var(--amber); } .card.none .thumb { background: var(--panel); color: var(--dim); border: 1px dashed var(--line); }
 .card strong { overflow-wrap: anywhere; line-height: 1.35; }
 .tag { font-size: .8rem; color: var(--dim); } .review .tag { color: var(--amber); } .none .tag { color: #ff9da0; }
+.card .level { padding: 5px 8px; font-size: .88rem; }
 .table { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }

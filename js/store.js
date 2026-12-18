@@ -4,6 +4,7 @@ import { normalizeName } from './images.js';
 const TABLES = ['genres', 'plays', 'genreLog', 'kv'];
 let db = null;
 let onError = () => {};
+let pendingListener = null; // 共有が有効なときだけ設定される
 
 export const state = {
   genres: new Map(),
@@ -12,9 +13,27 @@ export const state = {
   players: [],
   settings: { provider: 'auto', tavilyKey: '', muted: false },
   deletedGenres: {}, // 同梱データの復活を防ぐための削除記録 { id: 削除日時 }
+  pending: {}, // 共有データベースへ未送信の変更 { id: true }
+  synced: {}, // 最後に同期した版 { id: { v: 更新日時, ids: お題のID } }
 };
 
 export const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+/** 難易度。weight が小さいほど後ろに並びやすく、45秒の間に出題されにくい。 */
+export const LEVELS = {
+  easy: { label: 'かんたん', weight: 1 },
+  normal: { label: 'ふつう', weight: 0.5 },
+  hard: { label: 'むずかしい', weight: 0.2 },
+};
+export const levelOf = (item) => (Object.hasOwn(LEVELS, item.level ?? '') ? item.level : 'normal');
+
+export const bundledIds = new Set();
+
+/** 既知の版より必ず後になる更新日時。端末の時計がずれていても順序が逆転しない。 */
+export function stampAfter(...known) {
+  const latest = Math.max(...known.map((k) => Date.parse(k ?? '') || 0));
+  return new Date(Math.max(Date.now(), latest + 1)).toISOString();
+}
 
 const asPromise = (req) => new Promise((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
@@ -60,8 +79,12 @@ async function mergeBundledGenres() {
     const res = await fetch('data/genres.json', { cache: 'no-cache' });
     if (!res.ok) return;
     for (const g of sanitizeGenres((await res.json()).genres)) {
+      bundledIds.add(g.id);
       if ((state.deletedGenres[g.id] ?? '') >= g.updatedAt) continue;
-      if ((state.genres.get(g.id)?.updatedAt ?? '') < g.updatedAt) putGenre(g);
+      if ((state.genres.get(g.id)?.updatedAt ?? '') < g.updatedAt) {
+        putGenre(g);
+        if (state.synced[g.id]) markPending(g.id);
+      }
     }
   } catch { /* 同梱データは任意 */ }
 }
@@ -71,11 +94,83 @@ function putGenre(genre) {
   write('genres', 'put', genre);
 }
 
-/** 画像の変更など、履歴に残さない保存。 */
-export function touchGenre(genre) {
+/** 画像の変更など、履歴に残さない保存。変更したお題を渡すと、共有時にお題ごとに新しい方が残る。 */
+export function touchGenre(genre, ...items) {
   if (state.genres.get(genre.id) !== genre) return; // 処理中に削除された
-  genre.updatedAt = new Date().toISOString();
+  items.forEach((i) => { i.updatedAt = stampAfter(i.updatedAt); });
+  genre.updatedAt = stampAfter(genre.updatedAt);
   putGenre(genre);
+  markPending(genre.id);
+}
+
+// ---- 共有（通信は share.js） ----
+
+export function onPending(listener) { pendingListener = listener; }
+
+export function markPending(id) {
+  if (!pendingListener) return;
+  if (!state.pending[id]) {
+    state.pending[id] = true;
+    saveKv('pending');
+  }
+  pendingListener(id);
+}
+
+export function clearPending(id) {
+  if (!state.pending[id]) return;
+  delete state.pending[id];
+  saveKv('pending');
+}
+
+export function setSynced(id, v, ids) {
+  state.synced[id] = { v, ids };
+  saveKv('synced');
+}
+
+/** 共有が始まる前に作られ、まだこの端末にしかないジャンルか。 */
+export const isLocalOnly = (genre) => !state.synced[genre.id] && !state.pending[genre.id] && !bundledIds.has(genre.id);
+
+/**
+ * 同時に編集された2つの版を統合する。ジャンル名などは新しい版、お題は1件ずつ新しい方を採る。
+ * 片方にしかないお題は、baseIds（最後に同期した時点のお題）にあれば削除、なければ追加とみなす。
+ */
+export function mergeGenres(a, b, baseIds) {
+  const [newer, older] = a.updatedAt >= b.updatedAt ? [a, b] : [b, a];
+  const base = new Set(baseIds);
+  const others = new Map(older.items.map((i) => [i.id, i]));
+  const items = [];
+  for (const item of newer.items) {
+    const other = others.get(item.id);
+    others.delete(item.id);
+    if (other) items.push((other.updatedAt ?? '') > (item.updatedAt ?? '') ? other : item);
+    else if (!base.has(item.id)) items.push(item);
+  }
+  items.push(...[...others.values()].filter((i) => !base.has(i.id)));
+  return sanitizeGenres([{ ...newer, items }])[0];
+}
+
+/** 受信した版を反映する。編集中の画面や検索処理が持つ参照を切らないよう、既存のオブジェクトを書き換える。 */
+export function applyRemote(remote) {
+  const genre = state.genres.get(remote.id) ?? { items: [] };
+  const old = new Map(genre.items.map((i) => [i.id, i]));
+  const items = remote.items.map((i) => {
+    const item = old.get(i.id);
+    return item ? Object.assign(item, i, { candidates: item.candidates ?? [] }) : i;
+  });
+  Object.assign(genre, remote, { items });
+  if (state.deletedGenres[remote.id]) {
+    delete state.deletedGenres[remote.id];
+    saveKv('deletedGenres');
+  }
+  putGenre(genre);
+}
+
+export function applyRemoteDelete(id, at) {
+  state.deletedGenres[id] = at;
+  saveKv('deletedGenres');
+  if (!state.genres.delete(id)) return false;
+  write('genres', 'delete', id);
+  return true;
 }
 
 function logGenre(action, genre, user) {
@@ -101,7 +196,7 @@ export function saveGenre({ id, name, hint, itemNames, user }) {
   const old = new Map(genre.items.map((i) => [i.name, i]));
   genre.name = name;
   genre.hint = hint;
-  genre.items = itemNames.map((n) => old.get(n) ?? { id: newId(), name: n, image: null, review: false, candidates: [] });
+  genre.items = itemNames.map((n) => old.get(n) ?? { id: newId(), name: n, image: null, review: false, candidates: [], level: 'normal', updatedAt: stampAfter() });
   state.genres.set(genre.id, genre);
   touchGenre(genre);
   addPlayer(user);
@@ -112,8 +207,9 @@ export function saveGenre({ id, name, hint, itemNames, user }) {
 export function deleteGenre(genre, user) {
   state.genres.delete(genre.id);
   write('genres', 'delete', genre.id);
-  state.deletedGenres[genre.id] = new Date().toISOString();
+  state.deletedGenres[genre.id] = stampAfter(genre.updatedAt);
   saveKv('deletedGenres');
+  markPending(genre.id);
   logGenre('削除', genre, user);
 }
 
@@ -156,6 +252,7 @@ export function sanitizeGenres(input) {
     createdAt: date(g.createdAt), updatedAt: date(g.updatedAt),
     items: list(g.items).filter((i) => str(i.name)).map((i) => ({
       id: str(i.id) || newId(), name: str(i.name), review: i.review === true, candidates: [],
+      level: levelOf(i), updatedAt: i.updatedAt ? date(i.updatedAt) : '',
       image: /^(https?:|data:image\/)/.test(i.image?.url ?? '')
         ? { url: i.image.url, label: str(i.image.label, 500), source: str(i.image.source) } : null,
     })),
@@ -178,6 +275,7 @@ export function importData(data) {
   for (const g of sanitizeGenres(data.genres)) {
     if ((state.genres.get(g.id)?.updatedAt ?? '') >= g.updatedAt) continue;
     putGenre(g);
+    if (state.synced[g.id]) markPending(g.id);
     genres++;
   }
   const merge = (table, rows) => {

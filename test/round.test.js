@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Round } from '../js/round.js';
+import { Round, weightedShuffle } from '../js/round.js';
+import { LEVELS } from '../js/store.js';
 
 function setup(count) {
   let t = 1000;
@@ -60,4 +61,19 @@ test('時間切れ後の○は数えず、残り10秒の警告は1回だけ', ()
   s.advance(1); s.advance(50); assert.equal(s.of('warning').length, 1);
   s.advance(9950); s.round.correct();
   assert.deepEqual([s.round.outcome, s.round.correctCount, s.round.summary().remaining], ['timeup', 0, 0]);
+});
+
+test('難しいお題ほど先頭側に来にくく、45秒で出題される割合が下がる', () => {
+  const items = ['easy', 'normal', 'hard'].flatMap((level) =>
+    Array.from({ length: 10 }, (_, i) => ({ id: `${level}${i}`, level, weight: LEVELS[level].weight })));
+  const shown = { easy: 0, normal: 0, hard: 0 };
+  let seed = 1;
+  const rng = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  for (let n = 0; n < 2000; n++) {
+    const order = weightedShuffle(items, rng);
+    assert.equal(new Set(order).size, 30);
+    order.slice(0, 15).forEach((i) => { shown[i.level]++; });
+  }
+  const rate = (level) => shown[level] / 20_000;
+  assert.ok(rate('easy') > rate('normal') + 0.1 && rate('normal') > rate('hard') + 0.1);
 });

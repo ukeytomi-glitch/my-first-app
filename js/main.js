@@ -1,10 +1,13 @@
+import { DATABASE_URL } from './config.js';
 import { play, setMuted, unlockAudio } from './audio.js';
 import { runGame } from './game.js';
 import {
   PROVIDERS, buildQuery, checkTavilyKey, cleanTavilyKey, fileToDataUrl, findImage, loadImage, mapLimit, searchImages,
 } from './images.js';
+import { isDatabaseUrl, startSharing } from './share.js';
+import * as store from './store.js';
 import {
-  addPlayer, deleteGenre, exportAll, exportGenres, genreNameTaken, importData, openStore, parseItems,
+  LEVELS, addPlayer, deleteGenre, exportAll, exportGenres, genreNameTaken, importData, isLocalOnly, levelOf, openStore, parseItems,
   playableItems, removePlayer, saveGenre, state, touchGenre, updateSettings,
 } from './store.js';
 import { button, download, field, formatDate, h, picture, toast } from './ui.js';
@@ -14,6 +17,8 @@ const session = { player: '', genreId: null }; // 今の挑戦者と選択中の
 const jobs = new Map(); // 画像取得中のジャンル: id → { done, total }
 let current = { view: null, arg: null };
 let stopGame = null;
+const sharing = isDatabaseUrl(DATABASE_URL);
+let shareStatus = { state: 'connecting' };
 
 const NAV = { home: 'プレイ', genres: 'ジャンル', history: '履歴', settings: '設定' };
 const views = { home, game, result, genres, genreForm, genreImages, history, settings };
@@ -32,6 +37,35 @@ function go(view, arg) {
 
 const render = (...nodes) => app.replaceChildren(...nodes.flat().filter(Boolean));
 const genreList = () => [...state.genres.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+
+// ---- 共有 ----
+
+const shareText = () => (!sharing ? 'ジャンルはこの端末の中だけに保存されます。'
+  : { connecting: '共有データベースに接続しています…', online: '自動共有: オン。追加や変更は全員に反映されます。', error: shareStatus.message }[shareStatus.state]);
+
+const shareLine = () => h('p', { class: `dim share ${shareStatus.state === 'error' ? 'error' : ''}`, role: 'status' }, shareText());
+
+function onShareStatus(status) {
+  if (status.state === 'error' && status.message !== shareStatus.message) toast(status.message);
+  shareStatus = status;
+  document.querySelectorAll('.share').forEach((el) => el.replaceWith(shareLine()));
+}
+
+// 他の人の変更で一覧を描き直す。入力中やボタンを押している最中は、終わるまで待つ。
+let refreshTimer;
+let pressing = false;
+function refreshSoon() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    if (!['home', 'genres', 'genreImages'].includes(current.view)) return;
+    if (pressing || document.querySelector('dialog[open]') || document.activeElement?.matches('input, select, textarea')) return refreshSoon();
+    const { scrollX, scrollY } = window;
+    views[current.view](current.arg);
+    window.scrollTo(scrollX, scrollY);
+  }, 300);
+}
+document.addEventListener('pointerdown', () => { pressing = true; });
+for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { pressing = false; });
 
 // ---- プレイ ----
 
@@ -81,6 +115,10 @@ function home() {
 }
 
 function game() {
+  if (!state.genres.has(session.genreId)) { // 他の人が削除した
+    go('home');
+    return toast('このジャンルは削除されました');
+  }
   stopGame = runGame(app, {
     genre: state.genres.get(session.genreId),
     player: session.player,
@@ -107,17 +145,19 @@ function result(r) {
 function genres() {
   render(
     h('div', { class: 'head' }, h('h1', {}, 'ジャンル'), button('ジャンルを作る', () => go('genreForm'), 'primary')),
+    shareLine(),
     state.genres.size
       ? h('div', { class: 'list' }, genreList().map((g) => {
         const usable = playableItems(g).length;
         return h('div', {},
-          h('div', {}, h('strong', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable}件`)),
+          h('div', {}, h('strong', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable}件${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`)),
           h('div', { class: 'row' },
+            sharing && isLocalOnly(g) && button('みんなに共有', () => { touchGenre(g); genres(); }, 'small primary'),
             button('画像を確認', () => go('genreImages', g.id), 'small'),
             button('編集', () => go('genreForm', g.id), 'small'),
             button('削除', () => {
               const user = askUser();
-              if (user && confirm(`「${g.name}」を削除しますか？プレイ履歴は残ります。`)) {
+              if (user && confirm(`「${g.name}」を${sharing && !isLocalOnly(g) ? '全員の画面から' : ''}削除しますか？プレイ履歴は残ります。`)) {
                 deleteGenre(g, user);
                 genres();
               }
@@ -134,6 +174,7 @@ function askUser() {
 
 function genreForm(id) {
   const g = state.genres.get(id);
+  const initial = g?.items.map((i) => i.name) ?? [];
   const name = h('input', { value: g?.name ?? '', maxlength: 60, required: true, placeholder: '例: ちいかわ' });
   const hint = h('input', { value: g?.hint ?? '', maxlength: 100, placeholder: '例: 漫画 キャラクター' });
   const items = h('textarea', { placeholder: 'ハチワレ\nうさぎ\nモモンガ' }, g ? g.items.map((i) => i.name).join('\n') : '');
@@ -149,6 +190,9 @@ function genreForm(id) {
     if (!data.name || !data.user) return toast('ジャンル名と登録者名を入力してください');
     if (!data.itemNames.length) return toast('お題を1件以上入力してください');
     if (genreNameTaken(data.name, id)) return toast('同じ名前のジャンルがすでにあります');
+    // 編集中に他の人が追加したお題を消さない
+    const added = g?.items.map((i) => i.name).filter((n) => !initial.includes(n)) ?? [];
+    data.itemNames = parseItems([...data.itemNames, ...added].join('\n'));
     const contextChanged = g && (g.name !== data.name || g.hint !== data.hint);
     const genre = saveGenre(data);
     go('genreImages', genre.id);
@@ -160,8 +204,9 @@ function genreForm(id) {
     h('form', { class: 'stack', style: 'gap:18px', onsubmit: submit },
       field('ジャンル名', name),
       field('検索の補足ワード（任意）', hint, 'ジャンル名と一緒に検索します。「世界の建物」なら「建築」のように、お題の説明文に出てきそうな語が効果的です。'),
-      h('div', { class: 'stack' }, field('お題（1行に1つ）', items), count),
-      field('登録者名', user, '更新履歴に残ります。'),
+      h('div', { class: 'stack' }, field('お題（1行に1つ）', items, g && '名前を直すときは「画像を確認」→「編集」を使うと、画像と難易度が残ります。'), count),
+      field('登録者名', user, 'この端末の更新履歴に残ります。'),
+      sharing && h('p', { class: 'dim' }, '保存すると、ジャンル名・お題・画像が、このアプリを開いた全員に表示されます。'),
       h('datalist', { id: 'players' }, state.players.map((p) => h('option', { value: p }))),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', type: 'submit' }, '保存して画像を取得'),
@@ -184,7 +229,7 @@ async function fetchImages(genre, targets) {
         item.image = found.image;
         item.review = !found.image.confident;
         item.candidates = found.candidates;
-        touchGenre(genre);
+        touchGenre(genre, item);
       }
       job.done++;
       refresh();
@@ -211,11 +256,12 @@ function genreImages(id) {
       h('p', { role: 'status' }, job
         ? `画像を取得しています… ${job.done} / ${job.total}`
         : `出題できる ${playableItems(g).length}件 / 要確認 ${review.length}件 / 画像なし ${missing.length}件`),
+      h('p', { class: 'dim' }, '難易度を上げるほど、45秒の間に出題されにくくなります。'),
       review.length > 0 && h('p', { class: 'dim' }, '要確認の画像は、ジャンルとの関連を自動で確認できなかったものです。承認するまで出題されません。'),
       h('div', { class: 'row' },
         review.length > 0 && button(`要確認をすべて承認（${review.length}件）`, () => {
           review.forEach((i) => { i.review = false; });
-          touchGenre(g);
+          touchGenre(g, ...review);
           genreImages(id);
         }, 'small'),
         missing.length > 0 && button('画像なしを再検索', () => fetchImages(g, missing), 'small', { disabled: !!job }),
@@ -225,19 +271,27 @@ function genreImages(id) {
     h('div', { class: 'cards' }, g.items.map((item) => {
       const status = !item.image ? 'none' : item.review ? 'review' : 'ok';
       return h('div', { class: `card ${status}` },
-        h('button', { type: 'button', class: 'thumb', 'aria-label': `${item.name}の画像を選ぶ`, onclick: () => openPicker(g, item) },
+        h('button', { type: 'button', class: 'thumb', 'aria-label': `${item.name}を編集`, onclick: () => openPicker(g, item) },
           item.image ? picture(item.image.url, item.name) : '画像なし'),
         h('strong', {}, item.name),
         h('span', { class: 'tag', title: item.image?.label }, { none: '出題されません', review: '要確認', ok: '出題OK' }[status]),
+        levelSelect(item, `${item.name}の難易度`, (level) => { item.level = level; touchGenre(g, item); }),
         h('div', { class: 'row' },
-          status === 'review' && button('承認', () => { item.review = false; touchGenre(g); genreImages(id); }, 'small primary'),
-          button('差し替え', () => openPicker(g, item), 'small')));
+          status === 'review' && button('承認', () => { item.review = false; touchGenre(g, item); genreImages(id); }, 'small primary'),
+          button('編集', () => openPicker(g, item), 'small', { 'aria-label': `${item.name}の名前・難易度・画像を編集` })));
     })),
   );
 }
 
+const levelSelect = (item, label, onchange) => h('select', { class: 'level', 'aria-label': label, onchange: (e) => onchange?.(e.target.value) },
+  Object.entries(LEVELS).map(([id, { label: text }]) => h('option', { value: id, selected: id === levelOf(item) }, text)));
+
 function openPicker(genre, item) {
-  const query = h('input', { value: buildQuery(genre, item.name), 'aria-label': '検索語' });
+  const name = h('input', { value: item.name, maxlength: 200, required: true, oninput: syncQuery });
+  const level = levelSelect(item, '難易度');
+  const typedName = () => parseItems(name.value)[0] ?? '';
+  let autoQuery = buildQuery(genre, item.name);
+  const query = h('input', { value: autoQuery, 'aria-label': '検索語' });
   const provider = h('select', { 'aria-label': '検索先' },
     Object.entries(PROVIDERS).map(([id, label]) => h('option', { value: id, selected: id === state.settings.provider }, label)));
   const url = h('input', { type: 'url', placeholder: 'https://…', 'aria-label': '画像のURL' });
@@ -245,12 +299,44 @@ function openPicker(genre, item) {
   const grid = h('div', { class: 'cards' });
   const dialog = h('dialog', { onclose: () => dialog.remove() });
 
-  function apply(image) {
-    item.image = image && { url: image.url, label: image.label, source: image.source };
-    item.review = false;
-    touchGenre(genre);
+  // 検索語を自分で書き換えていなければ、名前の変更に合わせる
+  function syncQuery() {
+    const next = buildQuery(genre, typedName());
+    if (query.value === autoQuery) query.value = next;
+    autoQuery = next;
+  }
+
+  /** 名前と難易度を反映する。問題があれば何も変えずに false を返す。 */
+  function applyDetails() {
+    const value = typedName();
+    const taken = genre.items.some((i) => i !== item && parseItems(`${i.name}\n${value}`).length === 1);
+    if (!value || taken) {
+      toast(value ? '同じ名前のお題がすでにあります' : '名前を入力してください');
+      message.textContent = value ? '同じ名前のお題がすでにあります。' : '名前を入力してください。';
+      name.focus();
+      return false;
+    }
+    item.name = value;
+    item.level = level.value;
+    return true;
+  }
+
+  function finish() {
+    touchGenre(genre, item);
     dialog.close();
     if (current.view === 'genreImages') genreImages(genre.id);
+  }
+
+  function saveDetails(e) {
+    e.preventDefault();
+    if (applyDetails()) finish();
+  }
+
+  function apply(image) {
+    if (!applyDetails()) return;
+    item.image = image && { url: image.url, label: image.label, source: image.source };
+    item.review = false;
+    finish();
   }
 
   function showCandidates(list) {
@@ -267,7 +353,7 @@ function openPicker(genre, item) {
   async function search(e) {
     e.preventDefault();
     message.textContent = '検索しています…';
-    const { candidates, errors } = await searchImages(genre, item.name, {
+    const { candidates, errors } = await searchImages(genre, typedName() || item.name, {
       ...state.settings, provider: provider.value, customQuery: query.value.trim(),
     });
     showCandidates(candidates);
@@ -294,7 +380,12 @@ function openPicker(genre, item) {
   }
 
   dialog.append(h('div', { class: 'stack', style: 'gap:16px' },
-    h('div', { class: 'head' }, h('h2', {}, `「${item.name}」の画像`), button('閉じる', () => dialog.close(), 'small')),
+    h('div', { class: 'head' }, h('h2', {}, `「${item.name}」を編集`), button('保存せず閉じる', () => dialog.close(), 'small')),
+    h('form', { class: 'stack', onsubmit: saveDetails },
+      field('名前（答え）', name),
+      field('難易度', level, '難しいものほど、45秒の間に出題されにくくなります。'),
+      h('div', {}, h('button', { class: 'btn primary', type: 'submit' }, '名前と難易度を保存'))),
+    h('h3', {}, '画像を差し替える'),
     h('form', { class: 'row', onsubmit: search }, query, provider, h('button', { class: 'btn primary', type: 'submit' }, '検索')),
     message, grid,
     h('form', { class: 'row', onsubmit: useUrl }, url, h('button', { class: 'btn', type: 'submit' }, 'URLの画像を使う')),
@@ -408,7 +499,10 @@ function settings() {
         : h('p', { class: 'dim' }, 'まだ登録がありません。'),
       h('p', { class: 'dim' }, '選択肢から外しても履歴は残ります。')),
     h('section', { class: 'stack' }, h('h2', {}, 'データ'),
-      h('p', { class: 'dim' }, 'データはこのブラウザの中だけに保存されます。別の端末へ移すときは書き出して読み込んでください。'),
+      shareLine(),
+      h('p', { class: 'dim' }, sharing
+        ? 'ジャンルは全員で共有されます。プレイ履歴・プレイヤー名・更新履歴・APIキーは、この端末だけに保存されます。'
+        : 'データはこのブラウザの中だけに保存されます。別の端末へ移すときは書き出して読み込んでください。'),
       h('div', { class: 'row' },
         button('すべて書き出す', () => download('floor-quiz-backup.json', exportAll())),
         button('リポジトリ用 genres.json を書き出す', () => download('genres.json', exportGenres()))),
@@ -434,9 +528,11 @@ mute.addEventListener('click', () => {
 });
 document.getElementById('brand').addEventListener('click', () => go('home'));
 
+if (sharing) store.onPending(() => {}); // 共有の開始前に生じた変更も未送信として記録する
 await openStore((e) => {
   console.error(e);
   toast(e?.name === 'QuotaExceededError' ? '保存容量が足りません。画像を減らしてください' : 'データを保存できません。閉じると今回の変更は失われます');
 });
 syncMute();
 go('home');
+if (sharing) startSharing({ url: DATABASE_URL, store, onChange: refreshSoon, onStatus: onShareStatus });
