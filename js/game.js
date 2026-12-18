@@ -7,6 +7,7 @@ import { button, h } from './ui.js';
 
 const KEYS = { KeyO: 'correct', KeyX: 'wrong', KeyP: 'pass' };
 const DOUBLE_TAP_MS = 250;
+const CORRECT_MS = 1000; // 正解した答えを表示しておく時間
 
 /** 戻り値は中断関数。onFinish(record) は終了時、onAbort(message) は中止時に呼ばれる。 */
 export function runGame(root, { genre, player, onFinish, onAbort }) {
@@ -16,6 +17,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
   let round = null;
   let lastAdvance = -Infinity;
   let lastSecond = null;
+  let answerTimer = null;
 
   const hits = h('span', {}, '◯ 0');
   const misses = h('span', {}, '× 0');
@@ -24,6 +26,8 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
   const left = h('div', { class: 'who' }, player);
   const bar = h('i');
   const stage = h('div', { class: 'stage dark' }, h('p', {}, '画像を読み込んでいます…'));
+  const answer = h('div', { class: 'answer', role: 'status' }); // 画像に重ならないよう、常に画像の下に場所を取っておく
+  const board = h('div', { class: 'board' }, stage, answer);
   const control = (cls, action, label, name, key) =>
     h('button', { type: 'button', class: cls, disabled: true, onclick: () => act(action) }, label, h('small', {}, `${name}［${key}］`));
   const controls = [
@@ -33,7 +37,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
   ];
   const frame = h('div', { style: 'display:contents' },
     h('div', { class: 'hud' }, score, time, h('div', {}, left, button('中断', () => { stop(); onAbort(); }, 'small'))),
-    h('div', { class: 'gauge' }, bar), stage, h('div', { class: 'controls' }, controls));
+    h('div', { class: 'gauge' }, bar), board, h('div', { class: 'controls' }, controls));
   root.replaceChildren(frame);
 
   const enable = (on) => controls.forEach((c) => { c.disabled = !on; });
@@ -57,6 +61,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     stopped = true;
     clearInterval(interval);
     clearTimeout(timeout);
+    clearTimeout(answerTimer);
     document.removeEventListener('keydown', onKey);
   }
 
@@ -65,11 +70,32 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     stage.replaceChildren(h('div', { class: 'big-text' }, text));
   }
 
+  /** 正解とパスの答えを同じ場所に出す。長い答えは、欄に収まるまで文字を小さくする。 */
+  function showAnswer(text, cls) {
+    clearTimeout(answerTimer);
+    const label = h('span', {}, text);
+    answer.className = `answer ${cls}`;
+    answer.replaceChildren(label);
+    let size = parseFloat(getComputedStyle(label).fontSize);
+    while (size > 12 && label.offsetHeight > answer.clientHeight) {
+      size *= 0.9;
+      label.style.fontSize = `${size}px`;
+    }
+  }
+
+  function hideAnswer() {
+    clearTimeout(answerTimer);
+    answer.className = 'answer';
+    answer.replaceChildren();
+  }
+
   const handlers = {
     question({ img }) {
       lastAdvance = performance.now();
       stage.className = 'stage';
-      stage.querySelectorAll('img, .answer, .big-text').forEach((el) => el.remove());
+      board.classList.remove('missed');
+      if (answer.classList.contains('passed')) hideAnswer(); // 正解の答えは、次の画像に進んでも少しの間残す
+      stage.querySelectorAll('img, .big-text').forEach((el) => el.remove());
       stage.prepend(img);
       left.textContent = `${player}　${round.index + 1} / ${round.queue.length}問`;
       enable(true);
@@ -77,21 +103,18 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     correct({ name }) {
       play('correct');
       hits.textContent = `◯ ${round.correctCount}`;
-      stage.querySelector('.hit')?.remove();
-      const hit = h('div', { class: 'hit' }, name);
-      stage.append(hit);
-      setTimeout(() => hit.remove(), 1000);
+      showAnswer(`◯ ${name}`, 'correct');
+      answerTimer = setTimeout(hideAnswer, CORRECT_MS);
     },
     wrong() {
       play('wrong');
       misses.textContent = `× ${round.wrongCount}`;
-      stage.classList.add('missed'); // 次の問題に進むまで赤枠を出す
+      board.classList.add('missed'); // 次の問題に進むまで赤枠を出す
     },
     pass({ name }) {
       play('pass');
       enable(false);
-      stage.querySelector('.hit')?.remove();
-      stage.append(h('div', { class: 'answer' }, name));
+      showAnswer(name, 'passed');
     },
     warning() { play('warning'); frame.querySelector('.hud').parentElement.classList.add('warn'); },
     clear: () => finish('clear', 'クリア！'),

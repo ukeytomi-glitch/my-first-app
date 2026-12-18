@@ -10,7 +10,7 @@ import {
   LEVELS, addPlayer, deleteGenre, exportAll, exportGenres, genreNameTaken, importData, isLocalOnly, levelOf, openStore, parseItems,
   playableItems, removePlayer, saveGenre, state, touchGenre, updateSettings,
 } from './store.js';
-import { button, download, field, formatDate, h, picture, toast } from './ui.js';
+import { button, download, eyeIcon, field, formatDate, h, picture, toast } from './ui.js';
 
 const app = document.getElementById('app');
 const session = { player: '', genreId: null }; // 今の挑戦者と選択中のジャンル
@@ -20,8 +20,8 @@ let stopGame = null;
 const sharing = isDatabaseUrl(DATABASE_URL);
 let shareStatus = { state: 'connecting' };
 
-const NAV = { home: 'プレイ', genres: 'ジャンル', history: '履歴', settings: '設定' };
-const views = { home, game, result, genres, genreForm, genreImages, history, settings };
+const NAV = { home: 'プレイ', genres: 'ジャンル', history: '履歴', settings: '設定', help: '使い方' };
+const views = { home, game, result, genres, genreForm, genreImages, history, settings, help };
 
 function go(view, arg) {
   stopGame?.();
@@ -137,7 +137,7 @@ function result(r) {
     h('div', { class: 'headline' }, r.cleared ? 'クリア！' : '時間切れ'),
     h('h2', {}, `${r.player} さん「${r.genreName}」`),
     h('div', { class: 'num' }, r.correct, h('small', {}, ` 問正解 / ${r.asked}問出題`)),
-    h('p', { class: 'dim' }, `残り ${r.remaining.toFixed(1)}秒　× ${r.wrong}回　パス ${r.passed}回　全${r.total}問`),
+    h('p', { class: 'dim' }, `残り ${r.remaining.toFixed(1)}秒　× ${r.wrong}問　パス ${r.passed}問　全${r.total}問`),
     h('div', { class: 'row' },
       button('次の挑戦者へ', () => { session.player = ''; go('home'); }, 'primary'),
       button('同じ人でもう一度', () => { unlockAudio(); go('game'); }),
@@ -471,14 +471,29 @@ function history(filter = { player: '', genre: '' }) {
 
 // ---- 設定 ----
 
+let hideKey = () => {};
+// 別のタブやアプリに切り替えたときも、表示中のAPIキーを伏せ字に戻す
+document.addEventListener('visibilitychange', () => { if (document.hidden) hideKey(); });
+
 function settings() {
   const provider = h('select', { onchange: () => { updateSettings({ provider: provider.value }); toast('保存しました'); } },
     Object.entries(PROVIDERS).map(([id, label]) => h('option', { value: id, selected: id === state.settings.provider }, label)));
   // type=password だとブラウザが別サイトのパスワードを自動入力することがあるため、CSSで伏せ字にする
   const key = h('input', {
-    class: 'secret', value: state.settings.tavilyKey, placeholder: 'tvly-…', name: 'tavily-key',
+    class: 'secret', 'aria-label': 'Tavily APIキー', value: state.settings.tavilyKey, placeholder: 'tvly-…', name: 'tavily-key',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-1p-ignore': true, 'data-lpignore': 'true',
   });
+  // 目のボタン。画面を開くたびに作り直すため、ほかの画面から戻ると必ず伏せ字になる
+  const eye = h('button', { type: 'button', class: 'eye', onclick: () => showKey(key.classList.contains('secret')) });
+  function showKey(visible) {
+    key.classList.toggle('secret', !visible);
+    const label = visible ? 'APIキーを隠す' : 'APIキーを表示する';
+    eye.setAttribute('aria-label', label);
+    eye.title = label;
+    eye.replaceChildren(eyeIcon(visible));
+  }
+  showKey(false);
+  hideKey = () => showKey(false);
   const keyStatus = h('p', { class: 'dim', role: 'status' });
   const keyButton = h('button', { class: 'btn', type: 'submit' }, '確認して保存');
   const tail = () => `末尾 ${state.settings.tavilyKey.slice(-4)}`;
@@ -532,7 +547,7 @@ function settings() {
     h('section', { class: 'stack' }, h('h2', {}, '画像検索'),
       field('検索先', provider, '自動では、APIキーがあればTavilyを使い、見つからないときにWikipediaなどで補います。'),
       h('form', { class: 'stack', onsubmit: saveKey },
-        field('Tavily APIキー', key, 'このブラウザに暗号化せず保存し、Tavilyにだけ送信します。書き出しファイルには含めません。共用の端末では使用後に空にして保存してください。'),
+        field('Tavily APIキー', h('div', { class: 'with-eye' }, key, eye), 'このブラウザに暗号化せず保存し、Tavilyにだけ送信します。書き出しファイルには含めません。共用の端末では使用後に空にして保存してください。'),
         keyStatus, h('div', {}, keyButton))),
     h('section', { class: 'stack' }, h('h2', {}, 'プレイヤー'),
       state.players.length ? h('div', { class: 'row' }, state.players.map((p) =>
@@ -548,6 +563,53 @@ function settings() {
         button('すべて書き出す', () => download('floor-quiz-backup.json', exportAll())),
         button('リポジトリ用 genres.json を書き出す', () => download('genres.json', exportGenres()))),
       field('ファイルから取り込む', h('input', { type: 'file', accept: '.json,application/json', onchange: load }), '今あるデータは消さずに追加します。')),
+  );
+}
+
+// ---- 使い方 ----
+
+function help() {
+  const steps = (...texts) => h('ol', {}, texts.map((t) => h('li', {}, t)));
+  const notes = (...texts) => h('ul', {}, texts.filter(Boolean).map((t) => h('li', {}, t)));
+  const terms = (kind, ...rows) => h('dl', { class: kind }, rows.map(([cls, term, text]) => [h('dt', { class: cls }, term), h('dd', {}, text)]));
+  render(
+    h('h1', {}, '使い方'),
+    h('section', { class: 'stack guide' }, h('h2', {}, 'ゲームで遊ぶとき'),
+      h('p', {}, '画像を見て答える45秒のクイズです。挑戦する人が声に出して答え、進行役がボタンを押します。'),
+      steps(
+        '「プレイ」で、挑戦する人とジャンルを選びます。',
+        '「スタート」を押すと、3秒のカウントダウンのあとに始まります。',
+        '進行役は、答えに合わせて次のボタンを押します。'),
+      terms('buttons',
+        ['ok', '◯ 正解', '次の画像へ進みます。答えは画像の下に1秒間出ます。（キーボードはO）'],
+        ['ng', '× 不正解', '同じ画像のまま、もう一度答えられます。（キーボードはX）'],
+        ['ps', 'パス', '画像の下に答えを3秒間出してから、次の画像へ進みます。（キーボードはP）']),
+      h('h3', {}, 'ルール'),
+      notes(
+        '45秒のタイマーは、不正解のときも、パスの答えが出ている間も止まりません。残り10秒で時間の表示が赤くなります。',
+        '時間内にすべてのお題を出し切るとクリアです。パスしたお題も出し切った数に入ります。',
+        '不正解は問題ごとに数えます。同じ問題で×を何度押しても1問です。そのあと正解すると、正解にも数えます。',
+        '「中断」を押したゲームは、履歴に残りません。'),
+      h('div', {}, button('プレイ画面へ', () => go('home'), 'primary'))),
+    h('section', { class: 'stack guide' }, h('h2', {}, 'ジャンルを作るとき'),
+      steps(
+        '「ジャンル」の「ジャンルを作る」を押します。',
+        'ジャンル名、お題（1行に1つ）、登録者名を入力します。お題の名前が、そのままクイズの答えになります。',
+        '「保存して画像を取得」を押すと、画像を自動で探します。お題が多いと数分かかることがあります。',
+        '「お題と画像」の画面で、お題に合った画像か確かめます。違っていたら「編集」で差し替えます。',
+        '「編集」では、お題の名前と難易度も変えられます。'),
+      h('h3', {}, 'お題に出る表示'),
+      terms('states',
+        ['', '要確認', 'ジャンルに合う画像か、自動では確かめられなかったものです。合っていれば「この画像でOK」を押すと出題されます。'],
+        ['', '画像なし', '画像が見つからなかったものです。出題されません。「画像なしを再検索」か「編集」で画像を選びます。'],
+        ['', '表示できません', '今使っている端末では表示できない画像です。その端末では出題されません。']),
+      h('h3', {}, '知っておくこと'),
+      notes(
+        '難易度を「むずかしい」にするほど、45秒の間に出題されにくくなります。',
+        '「設定」でTavilyのAPIキーを登録すると、キャラクターや商品の画像も見つかりやすくなります。なくてもWikipediaなどから探せます。',
+        sharing && '作ったジャンルや変更した内容は、このアプリを開いた全員に反映されます。',
+        sharing && '削除すると全員の画面から消えます。「設定」の「すべて書き出す」で、控えを保存できます。'),
+      h('div', {}, button('ジャンルを作る', () => go('genreForm'), 'primary'))),
   );
 }
 

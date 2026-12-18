@@ -77,3 +77,14 @@ test('難しいお題ほど先頭側に来にくく、45秒で出題される割
   const rate = (level) => shown[level] / 20_000;
   assert.ok(rate('easy') > rate('normal') + 0.1 && rate('normal') > rate('hard') + 0.1);
 });
+
+test('不正解は×を押した回数ではなく、問題ごとに数える', () => {
+  const s = setup(4);
+  s.round.wrong(); s.round.wrong(); s.round.wrong();
+  assert.equal(s.round.wrongCount, 1);
+  assert.equal(s.of('wrong').length, 3); // 音などの合図は押すたびに出す
+  s.round.correct(); s.round.wrong(); s.round.wrong();
+  assert.equal(s.round.wrongCount, 2);
+  s.round.pass(); s.advance(3000); s.round.correct();
+  assert.deepEqual([s.round.summary().wrong, s.round.summary().correct, s.round.summary().passed], [2, 2, 1]);
+});

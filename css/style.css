@@ -45,6 +45,10 @@ input, select, textarea { width: 100%; min-height: 48px; background: var(--paper
 input::placeholder, textarea::placeholder { color: #66739a; }
 textarea { min-height: 260px; resize: vertical; }
 .secret { -webkit-text-security: disc; }
+.with-eye { position: relative; }
+.with-eye input { padding-right: 56px; }
+.eye { position: absolute; top: 2px; right: 2px; bottom: 2px; width: 48px; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: 2px; }
+.eye:hover { background: #d5dff2; }
 .row > input, .row > select { width: auto; flex: 1 1 180px; min-width: 0; }
 
 .btn { min-height: 48px; background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 6px 18px; font-weight: 700; }
@@ -86,14 +90,16 @@ textarea { min-height: 260px; resize: vertical; }
 .gauge { height: 12px; background: var(--ink); overflow: hidden; }
 .gauge i { display: block; height: 100%; background: var(--tape); transform-origin: left; }
 .warn .time { background: var(--buzzer); }
+.board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stage { position: relative; flex: 1; min-height: 0; background: #fff; color: var(--ink); overflow: hidden; display: grid; place-items: center; }
 .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .stage .big-text { font-size: clamp(5rem, 30vh, 15rem); font-weight: 700; line-height: 1; }
 .stage.dark { background: var(--tape); }
 .stage.finish .big-text { font-size: clamp(2.8rem, 13vw, 9rem); }
-.stage.missed { box-shadow: 0 0 0 5px var(--buzzer); }
-.answer { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px; text-align: center; background: var(--tape); font-size: clamp(1.6rem, 6vw, 2.8rem); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.hit { position: absolute; top: 0; right: 0; max-width: 75%; padding: 6px 18px; background: var(--ok); color: #fff; font-weight: 700; font-size: 1.3rem; overflow-wrap: anywhere; }
+.board.missed { box-shadow: 0 0 0 5px var(--buzzer); }
+.answer { flex: none; height: 64px; padding: 0 12px; display: grid; place-items: center; overflow: hidden; text-align: center; background: var(--ink); font-size: 2.2rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.answer.correct { background: var(--ok); color: #fff; }
+.answer.passed { background: var(--tape); color: var(--ink); }
 .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .controls button { border: 3px solid #fff; border-radius: 6px; padding: 6px; min-height: clamp(84px, 16vh, 130px); color: #fff; font-size: 2.6rem; font-weight: 700; line-height: 1.15; user-select: none; }
 .controls small { display: block; font-size: .95rem; }
@@ -126,6 +132,17 @@ textarea { min-height: 260px; resize: vertical; }
 .card .level { min-height: 44px; padding: 4px 8px; font-size: .95rem; }
 .tag { font-size: .85rem; color: var(--dim); overflow-wrap: anywhere; } .none .tag { color: var(--buzzer); }
 .dangerzone { margin-top: 12px; padding-top: 20px; border-top: 2px solid var(--line); align-items: flex-start; }
+/* 使い方 */
+.guide { max-width: 760px; padding: 22px 24px 26px; background: var(--paper); gap: 16px; }
+.guide h3 { margin-top: 8px; }
+.guide ol, .guide ul { margin: 0; padding-left: 1.5em; }
+.guide li + li { margin-top: 8px; }
+.guide dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: center; }
+.guide dt { font-weight: 700; }
+.guide .buttons dt { align-self: stretch; display: grid; place-items: center; min-height: 48px; padding: 4px 12px; text-align: center; }
+.guide .states { align-items: start; }
+.guide dd { margin: 0; }
+.guide .ok { background: var(--ok); color: #fff; } .guide .ng { background: var(--buzzer); color: #fff; } .guide .ps { background: var(--tape); }
 .table { overflow-x: auto; background: var(--paper); padding: 0 16px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -138,14 +155,13 @@ dialog::backdrop { background: #14204ab3; }
 
 /* PCでは離れた席からも読めるよう、答えの文字を大きくする */
 @media (min-width: 901px) and (min-height: 600px) {
-  .answer { font-size: 5.6rem; line-height: 1.2; }
-  .hit { font-size: 2.4rem; padding: 8px 24px; }
+  .answer { height: 112px; font-size: 5.2rem; }
 }
 @media (max-width: 600px) {
   #bar { flex-wrap: wrap; justify-content: space-between; padding: 0 16px; }
   #bar button { min-height: 48px; }
   #nav { order: 3; flex-basis: 100%; margin: 0 -16px; }
-  #nav button { flex: 1; padding: 4px 0 0; }
+  #nav button { flex: 1; padding: 4px 0 0; font-size: .95rem; }
   .playing #nav { display: none; }
   #app { padding: 22px 16px 40px; }
   .floor { grid-template-columns: 1fr 1fr; }
@@ -155,6 +171,8 @@ dialog::backdrop { background: #14204ab3; }
   .cards { grid-template-columns: 1fr 1fr; }
   .score { font-size: 1.3rem; flex-direction: column; }
   .hud .who { font-size: .85rem; }
+  .guide { padding: 18px 16px 22px; }
+  .guide .states { grid-template-columns: 1fr; gap: 0; } .guide .states dd + dt { margin-top: 12px; }
   dialog { padding: 16px; }
 }
 /* 横向きのスマホ: 縦の余白を削り、画像と操作ボタンを1画面に収める */
@@ -166,5 +184,6 @@ dialog::backdrop { background: #14204ab3; }
   .score { flex-direction: row; }
   .controls button { min-height: 58px; padding: 2px; font-size: 1.6rem; }
   .controls .ps { font-size: 1.3rem; }
+  .answer { height: 40px; font-size: 1.7rem; }
   .startbar { position: static; }
 }
