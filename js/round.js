@@ -23,7 +23,8 @@ export class Round {
     this.onEvent = onEvent;
     this.index = 0;
     this.correctCount = 0;
-    this.wrongCount = 0;
+    this.wrongCount = 0; // ×を押した回数ではなく、×が付いた問題の数
+    this.missed = false; // 今の問題に×が付いたか
     this.passCount = 0;
     this.revealUntil = null;
     this.warned = false;
@@ -68,7 +69,8 @@ export class Round {
 
   wrong() {
     if (!this.#accepting()) return;
-    this.wrongCount++;
+    if (!this.missed) this.wrongCount++;
+    this.missed = true;
     this.onEvent('wrong');
   }
 
@@ -99,6 +101,7 @@ export class Round {
       this.onEvent('clear');
     } else {
       this.index++;
+      this.missed = false;
       this.onEvent('question', this.current);
     }
   }
