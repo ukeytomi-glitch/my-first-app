@@ -114,14 +114,14 @@ function home() {
 
   sync();
   render(
-    h('section', { class: 'stack' }, h('h2', {}, '挑戦する人'),
+    h('section', { class: 'stack pick-player' }, h('h2', {}, '挑戦する人'),
       chips.length > 0 && h('div', { class: 'row' }, chips),
       h('div', { class: 'newcomer' }, field(chips.length ? 'ほかの人' : '名前', nameInput))),
     h('section', { class: 'stack' }, h('h2', {}, 'ジャンル'),
       tiles.length ? h('div', { class: 'floor' }, tiles) : h('div', { class: 'empty' },
         h('p', {}, 'ジャンルがまだありません。お題を登録すると画像を自動で集めます。'),
         button('ジャンルを作る', () => go('genreForm'), 'primary'))),
-    tiles.length > 0 && h('section', { class: 'stack' }, h('h2', {}, 'モード'), h('div', { class: 'modes' }, modes)),
+    tiles.length > 0 && h('section', { class: 'stack pick-mode' }, h('h2', {}, 'モード'), h('div', { class: 'modes' }, modes)),
     tiles.length > 0 && h('div', { class: 'startbar' }, note, startButton),
   );
 }
