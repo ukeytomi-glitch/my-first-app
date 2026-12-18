@@ -28,11 +28,12 @@ h1 { font-size: 1.75rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.1rem; }
 #bar :focus-visible { outline-color: var(--tape); outline-offset: -4px; box-shadow: none; }
 #brand { padding: 0; font-weight: 700; font-size: 1.1rem; }
 #nav { display: flex; flex: 1; }
-#nav button { padding: 4px 18px 0; border-bottom: 4px solid transparent; }
+#nav button { padding: 4px 14px 0; border-bottom: 4px solid transparent; }
 #nav button:hover { background: var(--floor-2); }
 #nav button[aria-current] { font-weight: 700; border-bottom-color: var(--tape); }
-#mute { padding: 0; font-size: .9rem; }
-.playing #nav { visibility: hidden; } .playing #brand { pointer-events: none; }
+#mute, #account { padding: 0; font-size: .9rem; }
+#account { max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
+.playing #nav, .playing #account { visibility: hidden; } .playing #brand { pointer-events: none; }
 
 /* 共通部品 */
 #app { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 28px; }
@@ -137,6 +138,7 @@ textarea { min-height: 260px; resize: vertical; }
 .card .level { min-height: 44px; padding: 4px 8px; font-size: .95rem; }
 .tag { font-size: .85rem; color: var(--dim); overflow-wrap: anywhere; } .none .tag { color: var(--buzzer); }
 .dangerzone { margin-top: 12px; padding-top: 20px; border-top: 2px solid var(--line); align-items: flex-start; }
+.edits { margin: 0; padding: 0; list-style: none; color: var(--dim); font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
 /* 使い方 */
 .guide { max-width: 760px; padding: 22px 24px 26px; background: var(--paper); gap: 16px; }
 .guide h3 { margin-top: 8px; }
@@ -166,7 +168,9 @@ dialog::backdrop { background: #14204ab3; }
   #bar { flex-wrap: wrap; justify-content: space-between; padding: 0 16px; }
   #bar button { min-height: 48px; }
   #nav { order: 3; flex-basis: 100%; margin: 0 -16px; }
-  #nav button { flex: 1; padding: 4px 0 0; font-size: .95rem; }
+  #nav button { flex: 1 1 auto; padding: 4px 0 0; font-size: .85rem; }
+  #brand { margin-right: auto; }
+  #account { max-width: 8em; }
   .playing #nav { display: none; }
   #app { padding: 22px 16px 40px; }
   .floor { grid-template-columns: 1fr 1fr; }
@@ -175,6 +179,7 @@ dialog::backdrop { background: #14204ab3; }
   .startbar { margin: auto -16px -40px; padding: 10px 16px 18px; flex-direction: column; align-items: stretch; gap: 8px; }
   .list .row, .head > .row { width: 100%; } .list .btn, .head > .row .btn { flex: 1; padding: 4px 8px; }
   .cards { grid-template-columns: 1fr 1fr; }
+  .rank .table { padding: 0 10px; } .rank th, .rank td { padding-right: 10px; font-size: .9rem; } .rank td.wrap { min-width: 3em; } .rank td:nth-child(2) { min-width: 5em; }
   .score { font-size: 1.3rem; flex-direction: column; }
   .hud .who { font-size: .85rem; }
   .guide { padding: 18px 16px 22px; }
@@ -183,6 +188,7 @@ dialog::backdrop { background: #14204ab3; }
 }
 /* スマホではジャンルが増えるとモードが画面の外に出るため、ジャンルのすぐ上に移す */
 @media (max-width: 600px), (max-height: 480px) {
+  .pick-kind { order: -3; } .pick-kind .mode { align-items: center; } .pick-kind .mode span { display: none; }
   .pick-player { order: -2; }
   .pick-mode { order: -1; }
 }

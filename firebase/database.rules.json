@@ -1,14 +1,53 @@
 {
   "rules": {
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "users": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || data.child('key').val() === newData.child('key').val() || !newData.parent().parent().child('names').child(data.child('key').val()).exists())",
+        ".validate": "newData.hasChildren(['name', 'key']) && newData.parent().parent().child('names').child(newData.child('key').val()).val() === $uid",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "key": {
+          ".validate": "newData.isString() && newData.val() === newData.parent().child('name').val().toLowerCase()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "names": {
+      "$key": {
+        ".read": true,
+        ".write": "auth != null && (newData.exists() ? ((!data.exists() || data.val() === auth.uid) && newData.val() === auth.uid && newData.parent().parent().child('users').child(auth.uid).child('key').val() === $key) : (data.val() === auth.uid && newData.parent().parent().child('users').child(auth.uid).child('key').val() !== $key))",
+        ".validate": "newData.isString()"
+      }
+    },
     "index": {
       ".read": true,
       "$id": {
-        ".write": "newData.exists() && $id.matches(/^[A-Za-z0-9_-]{1,64}$/) && (data.exists() ? newData.child('base').val() === data.child('updatedAt').val() : !newData.child('base').exists())",
-        ".validate": "newData.hasChildren(['updatedAt'])",
-        "updatedAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "base": { ".validate": "newData.isString()" },
-        "deleted": { ".validate": "newData.val() === true" },
-        "$other": { ".validate": false }
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && newData.exists() && $id.matches(/^[A-Za-z0-9_-]{1,64}$/) && (data.exists() ? newData.child('base').val() === data.child('updatedAt').val() : !newData.child('base').exists()) && (!newData.child('deleted').exists() || root.child('creators').child($id).val() === auth.uid || root.child('admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['updatedAt', 'by'])",
+        "updatedAt": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "base": {
+          ".validate": "newData.isString()"
+        },
+        "by": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "deleted": {
+          ".validate": "newData.val() === true"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "genres": {
@@ -16,9 +55,164 @@
         ".read": true,
         ".write": "newData.parent().parent().child('index').child($id).child('updatedAt').val() !== data.parent().parent().child('index').child($id).child('updatedAt').val() && (newData.exists() ? (newData.child('updatedAt').val() === newData.parent().parent().child('index').child($id).child('updatedAt').val() && !newData.parent().parent().child('index').child($id).child('deleted').exists()) : newData.parent().parent().child('index').child($id).child('deleted').val() === true)",
         ".validate": "newData.hasChildren(['updatedAt', 'json'])",
-        "updatedAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
-        "json": { ".validate": "newData.isString() && newData.val().length <= 6000000" },
-        "$other": { ".validate": false }
+        "updatedAt": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "json": {
+          ".validate": "newData.isString() && newData.val().length <= 6000000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "creators": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && newData.isString() && ((!data.exists() && !root.child('index').child($id).exists() && newData.parent().parent().child('index').child($id).exists() && newData.val() === auth.uid) || (root.child('admins').child(auth.uid).val() === true && root.child('users').child(newData.val()).exists()))"
+      }
+    },
+    "edits": {
+      "$genre": {
+        ".read": true,
+        ".write": "auth != null && !newData.exists() && newData.parent().parent().child('index').child($genre).child('deleted').val() === true",
+        "$item": {
+          "$field": {
+            ".write": "auth != null && root.child('users').child(auth.uid).exists() && newData.exists() && newData.parent().parent().parent().parent().child('index').child($genre).child('updatedAt').val() !== root.child('index').child($genre).child('updatedAt').val()",
+            ".validate": "$field.matches(/^(image|name|level)$/) && newData.hasChildren(['uid', 'at'])",
+            "uid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "log": {
+      ".read": true,
+      ".indexOn": [
+        "at"
+      ],
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['uid', 'at', 'action', 'genreId', 'genreName', 'itemCount'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "at": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
+        },
+        "action": {
+          ".validate": "newData.isString() && newData.val().matches(/^(追加|編集|削除)$/)"
+        },
+        "genreId": {
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        },
+        "genreName": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "itemCount": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "plays": {
+      ".read": true,
+      ".indexOn": [
+        "at"
+      ],
+      "$id": {
+        ".write": "auth != null && root.child('users').child(auth.uid).exists() && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['uid', 'genreId', 'genreName', 'mode', 'ranked', 'correct', 'wrong', 'passed', 'asked', 'total', 'cleared', 'remaining', 'at'])",
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "genreId": {
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        },
+        "genreName": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "mode": {
+          ".validate": "newData.isString() && newData.val().matches(/^(jikkuri|gangan)$/)"
+        },
+        "ranked": {
+          ".validate": "newData.isBoolean()"
+        },
+        "correct": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 180 && newData.val() % 1 === 0"
+        },
+        "wrong": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= newData.parent().child('asked').val()"
+        },
+        "passed": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && newData.val() % 1 === 0"
+        },
+        "asked": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0 && newData.val() <= newData.parent().child('total').val() && newData.parent().child('correct').val() + newData.parent().child('passed').val() <= newData.val()"
+        },
+        "total": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && newData.val() % 1 === 0"
+        },
+        "cleared": {
+          ".validate": "newData.isBoolean() && (newData.val() === false || (newData.parent().child('asked').val() === newData.parent().child('total').val() && newData.parent().child('correct').val() + newData.parent().child('passed').val() === newData.parent().child('total').val()))"
+        },
+        "remaining": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 45 && (newData.parent().child('cleared').val() === true || newData.val() === 0)"
+        },
+        "at": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "scores": {
+      "$genre": {
+        ".read": true,
+        ".write": "auth != null && !newData.exists() && newData.parent().parent().child('index').child($genre).child('deleted').val() === true",
+        "$mode": {
+          "$uid": {
+            ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true && !newData.exists()) || (auth != null && root.child('users').child(auth.uid).exists() && auth.uid === $uid && newData.exists() && root.child('index').child($genre).exists() && !root.child('index').child($genre).child('deleted').exists() && (!data.exists() || newData.child('correct').val() > data.child('correct').val() || (newData.child('correct').val() === data.child('correct').val() && (newData.child('wrong').val() < data.child('wrong').val() || (newData.child('wrong').val() === data.child('wrong').val() && newData.child('remaining').val() > data.child('remaining').val())))))",
+            ".validate": "$mode.matches(/^(jikkuri|gangan)$/) && newData.hasChildren(['correct', 'wrong', 'passed', 'asked', 'total', 'cleared', 'remaining', 'at'])",
+            "correct": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 180 && newData.val() % 1 === 0"
+            },
+            "wrong": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= newData.parent().child('asked').val()"
+            },
+            "passed": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && newData.val() % 1 === 0"
+            },
+            "asked": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0 && newData.val() <= newData.parent().child('total').val() && newData.parent().child('correct').val() + newData.parent().child('passed').val() <= newData.val()"
+            },
+            "total": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000 && newData.val() % 1 === 0"
+            },
+            "cleared": {
+              ".validate": "newData.isBoolean() && (newData.val() === false || (newData.parent().child('asked').val() === newData.parent().child('total').val() && newData.parent().child('correct').val() + newData.parent().child('passed').val() === newData.parent().child('total').val()))"
+            },
+            "remaining": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 45 && (newData.parent().child('cleared').val() === true || newData.val() === 0)"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
       }
     }
   }
