@@ -10,7 +10,7 @@ const DOUBLE_TAP_MS = 250;
 const PREVIOUS_MS = 1000; // ガンガンで、前の答えを表示しておく時間
 
 /** 戻り値は中断関数。onFinish(record) は終了時、onAbort(message) は中止時に呼ばれる。 */
-export function runGame(root, { genre, player, mode, onFinish, onAbort }) {
+export function runGame(root, { genre, player, uid, ranked, mode, onFinish, onAbort }) {
   const { holdMs } = MODES[mode];
   let stopped = false;
   let interval = null;
@@ -133,7 +133,7 @@ export function runGame(root, { genre, player, mode, onFinish, onAbort }) {
     document.removeEventListener('keydown', onKey);
     enable(false);
     paint();
-    const record = { player, genreId: genre.id, genreName: genre.name, mode, ...round.summary() };
+    const record = { player, uid, ranked, genreId: genre.id, genreName: genre.name, mode, ...round.summary() };
     addPlay(record); // 演出中に閉じられても残るよう先に保存する
     play(sound);
     showBig(text, 'dark finish');
