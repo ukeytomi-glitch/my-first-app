@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Round } from '../js/round.js';
+
+function setup(count) {
+  let t = 1000;
+  const events = [];
+  const items = Array.from({ length: count }, (_, i) => `q${i}`);
+  const round = new Round(items, { now: () => t, onEvent: (type, data) => events.push([type, data]) });
+  round.start();
+  return { round, events, items, advance: (ms) => { t += ms; round.tick(); }, of: (type) => events.filter((e) => e[0] === type) };
+}
+
+test('全問正解で重複なく出題し、残り時間を止めてCLEARになる', () => {
+  const s = setup(20);
+  for (let i = 0; i < 20; i++) { s.advance(1000); s.round.correct(); }
+  assert.deepEqual(s.of('question').map((e) => e[1]).sort(), [...s.items].sort());
+  s.advance(60_000);
+  assert.deepEqual(s.round.summary(), { correct: 20, wrong: 0, passed: 0, asked: 20, total: 20, cleared: true, remaining: 25 });
+  assert.equal(s.of('timeup').length, 0);
+});
+
+test('不正解では問題が変わらず、時間は進む', () => {
+  const s = setup(3);
+  const before = s.round.current;
+  s.advance(5000); s.round.wrong(); s.advance(1000);
+  assert.equal(s.round.current, before);
+  assert.equal(s.round.remainingMs, 39_000);
+  assert.deepEqual(s.of('wrong')[0], ['wrong', undefined]);
+});
+
+test('パスは3秒間操作を受け付けず、タイマーを止めずに次へ進む', () => {
+  const s = setup(3);
+  s.round.pass();
+  s.advance(2999); s.round.correct();
+  assert.equal(s.round.index, 0);
+  assert.equal(s.round.correctCount, 0);
+  s.advance(1);
+  assert.equal(s.round.index, 1);
+  assert.equal(s.round.remainingMs, 42_000);
+});
+
+test('最後の問題をパスすると3秒後にCLEAR', () => {
+  const s = setup(1);
+  s.round.pass(); s.advance(5000);
+  assert.equal(s.round.outcome, 'clear');
+  assert.equal(s.round.summary().remaining, 42);
+  assert.equal(s.round.summary().correct, 0);
+});
+
+test('パスの表示中に45秒を迎えたら時間切れ', () => {
+  const s = setup(1);
+  s.advance(43_000); s.round.pass(); s.advance(2000);
+  assert.equal(s.round.outcome, 'timeup');
+});
+
+test('時間切れ後の○は数えず、残り10秒の警告は1回だけ', () => {
+  const s = setup(5);
+  s.advance(34_999); assert.equal(s.of('warning').length, 0);
+  s.advance(1); s.advance(50); assert.equal(s.of('warning').length, 1);
+  s.advance(9950); s.round.correct();
+  assert.deepEqual([s.round.outcome, s.round.correctCount, s.round.summary().remaining], ['timeup', 0, 0]);
+});
