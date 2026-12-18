@@ -37,6 +37,7 @@ label.field .dim { font-weight: 400; }
 input, select, textarea { width: 100%; background: #0f1630; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 textarea { min-height: 240px; resize: vertical; }
 input[type=file] { padding: 7px; }
+.secret { -webkit-text-security: disc; }
 .row > input, .row > select { width: auto; flex: 1 1 180px; min-width: 0; }
 
 .btn { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 16px; font-weight: 600; }

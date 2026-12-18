@@ -59,7 +59,7 @@ Wikipediaは連続アクセスを制限しているため、お題が多いと�
 
 1. `main` に反映する
 2. リポジトリの Settings → Pages → Source を「Deploy from a branch」、`main` / `/ (root)` にする（初回のみ）
-3. 数分後に <https://ukeytomi-glitch.github.io/my-first-app/> で公開される
+3. 数分後に <https://ukeytomi-glitch.github.io/thefloor45/> で公開される
 
 リンクを知っている人は、ログインやインストールなしでPCやスマホのブラウザから遊べます。
 自分で作ったジャンルや履歴は、それぞれの端末にだけ保存されます。リンクを開いた人に最初から

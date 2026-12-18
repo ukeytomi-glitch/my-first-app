@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildQuery, contextTerms, normalizeName, rankPages } from '../js/images.js';
+import { buildQuery, cleanTavilyKey, contextTerms, normalizeName, rankPages } from '../js/images.js';
 import { parseItems, sanitizeGenres } from '../js/store.js';
 
 const page = (title, index, src = `https://x/${title}.jpg`) => ({ title, index, thumbnail: src && { source: src } });
@@ -33,4 +33,12 @@ test('取り込み時に危険なURLや壊れた項目を除く', () => {
   const [g, ...rest] = sanitizeGenres([null, { id: 'a' }, { id: 'a', name: 'G', items: [{ name: 'x', image: { url: 'javascript:alert(1)' } }, {}] }]);
   assert.equal(rest.length, 0);
   assert.deepEqual([g.items.length, g.items[0].image], [1, null]);
+});
+
+test('貼り付けで混ざった文字を除いてTavilyのキーを取り出す', () => {
+  const key = 'tvly-dev-Ab_1-xyz9';
+  for (const text of [key, ` ${key}\n`, `"${key}"`, `Bearer ${key}`, `TAVILY_API_KEY=${key}`, `\u200b${key}\ufeff`, 'ｔｖｌｙ-dev-Ab_1-xyz9']) {
+    assert.equal(cleanTavilyKey(text), key);
+  }
+  assert.equal(cleanTavilyKey('my-github-password'), '');
 });

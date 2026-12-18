@@ -71,7 +71,8 @@ async function request(url, options = {}, serviceName) {
       await sleep(Math.min(30, Math.max(retryAfter, 2 * 2 ** attempt)) * 1000);
       continue;
     }
-    if (res.status === 401 || res.status === 403) throw new Error(`${serviceName}のAPIキーが無効です`);
+    if (res.status === 401) throw Object.assign(new Error(`${serviceName}がAPIキーを受け付けませんでした。設定画面で入れ直してください`), { rejected: true });
+    if (res.status === 403) throw new Error(`${serviceName}がアクセスを拒否しました`);
     if (res.status === 432 || res.status === 433) throw new Error(`${serviceName}の利用上限に達しました`);
     if (busy) throw new Error(`${serviceName}が混み合っています`);
     if (!res.ok || body.error) throw new Error(`${serviceName}でエラーが発生しました（${body.error?.code ?? res.status}）`);
@@ -79,7 +80,17 @@ async function request(url, options = {}, serviceName) {
   }
 }
 
-async function searchTavily(query, apiKey) {
+/** 貼り付け時に混ざる引用符・空白・不可視文字・「Bearer」などを除き、キー本体だけを返す。 */
+export function cleanTavilyKey(text) {
+  return text.normalize('NFKC').replace(/[\s\u200b-\u200f\u2060\ufeff]/g, '').match(/tvly-[\w-]+/)?.[0] ?? '';
+}
+
+/** 検索せずにキーが使えるか確かめる。拒否された場合は rejected 付きのエラーになる。 */
+export const checkTavilyKey = (apiKey) =>
+  request('https://api.tavily.com/usage', { headers: { Authorization: `Bearer ${apiKey}` } }, 'Tavily');
+
+async function searchTavily(query, savedKey) {
+  const apiKey = cleanTavilyKey(savedKey);
   if (!apiKey) throw new Error('TavilyのAPIキーが未設定です');
   const body = await request('https://api.tavily.com/search', {
     method: 'POST',
