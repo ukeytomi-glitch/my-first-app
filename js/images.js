@@ -180,12 +180,35 @@ export async function searchImages(genre, itemName, { provider, tavilyKey, custo
   return { candidates: candidates.slice(0, 12), errors };
 }
 
+// この端末で表示できなかった画像のURL。掲載元の制限は端末や回線によって違うため、保存も共有もしない。
+const broken = new Set();
+const checked = new Set();
+export const isBroken = (url) => broken.has(url);
+
+/** まだ調べていない画像が表示できるか確認する。1件終わるたびに onResult() を呼ぶ。 */
+export async function checkImages(urls, onResult = () => {}) {
+  const targets = [...new Set(urls)].filter((u) => !u.startsWith('data:') && !checked.has(u));
+  targets.forEach((u) => checked.add(u)); // 画面を描き直しても二重に調べない
+  await mapLimit(targets, 4, async (url) => {
+    // 一時的な失敗で印を付けないよう、もう一度だけ試す
+    if (!(await loadImage(url))) await loadImage(url);
+    onResult();
+  });
+}
+
 /** 画像が実際に表示できるか確認する。成功したら Image、失敗なら null。 */
 export function loadImage(url, timeoutMs = 10_000) {
   return new Promise((resolve) => {
     const img = new Image();
-    const done = (ok) => { clearTimeout(timer); img.onload = img.onerror = null; resolve(ok ? img : null); };
-    const timer = setTimeout(() => done(false), timeoutMs);
+    const done = (ok, timedOut = false) => {
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      // 通信が遅い・切れているだけのときは、画像の問題とはみなさない
+      if (ok) broken.delete(url);
+      else if (!timedOut && navigator.onLine !== false) broken.add(url);
+      resolve(ok ? img : null);
+    };
+    const timer = setTimeout(() => done(false, true), timeoutMs);
     img.referrerPolicy = 'no-referrer';
     img.onload = () => done(img.naturalWidth >= 40 && img.naturalHeight >= 40);
     img.onerror = () => done(false);

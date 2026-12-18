@@ -2,7 +2,7 @@ import { DATABASE_URL } from './config.js';
 import { play, setMuted, unlockAudio } from './audio.js';
 import { runGame } from './game.js';
 import {
-  PROVIDERS, buildQuery, checkTavilyKey, cleanTavilyKey, fileToDataUrl, findImage, loadImage, mapLimit, searchImages,
+  PROVIDERS, buildQuery, checkImages, checkTavilyKey, cleanTavilyKey, fileToDataUrl, findImage, isBroken, loadImage, mapLimit, searchImages,
 } from './images.js';
 import { isDatabaseUrl, startSharing } from './share.js';
 import * as store from './store.js';
@@ -36,6 +36,8 @@ function go(view, arg) {
 }
 
 const render = (...nodes) => app.replaceChildren(...nodes.flat().filter(Boolean));
+let brokenOnly = null; // 表示できないお題だけに絞っているジャンルのID
+let updateChecks = () => {}; // 開いているお題画面に、画像の確認結果を反映する
 const genreList = () => [...state.genres.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
 
 // ---- 共有 ----
@@ -152,8 +154,9 @@ function genres() {
     state.genres.size
       ? h('div', { class: 'list' }, genreList().map((g) => {
         const usable = playableItems(g).length;
+        const bad = playableItems(g).filter((i) => isBroken(i.image.url)).length; // 確認済みの分だけ
         return h('div', {},
-          h('div', {}, h('h2', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable}件${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`)),
+          h('div', {}, h('h2', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable - bad}件${bad ? ` / 表示できない ${bad}件` : ''}${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`)),
           h('div', { class: 'row' },
             sharing && isLocalOnly(g) && button('みんなに共有', () => { touchGenre(g); genres(); }, 'small primary'),
             button('お題と画像', () => go('genreImages', g.id), 'small', { 'aria-label': `${g.name}のお題と画像` }),
@@ -254,15 +257,56 @@ function genreImages(id) {
   const job = jobs.get(id);
   const review = g.items.filter((i) => i.image && i.review);
   const missing = g.items.filter((i) => !i.image);
+  const isBad = (item) => !!item.image && isBroken(item.image.url);
+  const summary = h('p', { role: 'status' });
+  const brokenNote = h('div', { class: 'stack notice' });
+  const brokenText = h('p');
+  const filter = button('', () => { brokenOnly = brokenOnly === id ? null : id; showChecks(); }, 'small');
+  brokenNote.append(brokenText, h('div', {}, filter));
+
+  const cards = g.items.map((item) => {
+    const thumb = h('button', { type: 'button', class: 'thumb', 'aria-label': `${item.name}を編集`, onclick: () => openPicker(g, item) });
+    const tag = h('span', { class: 'tag' });
+    const el = h('div', { class: 'card' }, thumb, h('strong', {}, item.name), tag,
+      levelSelect(item, `${item.name}の難易度`, (level) => { item.level = level; touchGenre(g, item); }),
+      item.image && item.review && button('この画像でOK', () => { item.review = false; touchGenre(g, item); genreImages(id); }, 'small primary'),
+      button('編集', () => openPicker(g, item), 'small', { 'aria-label': `${item.name}の名前・難易度・画像を編集` }));
+    return { item, el, thumb, tag, shown: null };
+  });
+  const container = h('div', { class: 'cards' }, cards.map((c) => c.el));
+
+  // 画像の確認が進むたびに呼ばれる。選択中の難易度などを邪魔しないよう、変わった所だけ書き換える
+  function showChecks() {
+    for (const c of cards) {
+      const status = !c.item.image ? 'none' : isBad(c.item) ? 'broken' : c.item.review ? 'review' : 'ok';
+      if (c.shown === status) continue;
+      c.shown = status;
+      c.el.className = `card ${status}`;
+      c.thumb.replaceChildren({ none: '画像なし', broken: '表示できません' }[status] ?? picture(c.item.image.url, c.item.name));
+      c.tag.textContent = { none: '出題されません', broken: 'この端末では出題されません', review: '要確認', ok: '' }[status];
+      c.tag.hidden = status === 'ok';
+    }
+    const bad = g.items.filter(isBad).length;
+    if (!bad && brokenOnly === id) brokenOnly = null;
+    container.classList.toggle('only-broken', brokenOnly === id);
+    summary.textContent = job
+      ? `画像を取得しています… ${job.done} / ${job.total}`
+      : [`出題できる ${playableItems(g).filter((i) => !isBad(i)).length}件`, bad && `表示できない ${bad}件`,
+        `要確認 ${review.length}件`, `画像なし ${missing.length}件`].filter(Boolean).join(' / ');
+    brokenNote.hidden = !bad;
+    brokenText.textContent = `${bad}件の画像を、この端末で表示できません。ほかの端末でも表示できなければ、別の画像に差し替えてください。`;
+    filter.textContent = brokenOnly === id ? 'すべてのお題を見る' : '表示できないお題だけを見る';
+  }
+  updateChecks = showChecks;
+  showChecks();
+  if (!job) checkImages(g.items.filter((i) => i.image).map((i) => i.image.url), () => updateChecks());
   render(
     h('div', { class: 'head' }, h('h1', {}, g.name),
       h('div', { class: 'row' },
         button('ジャンルを編集', () => go('genreForm', id)),
         button('遊ぶ', () => { session.genreId = id; go('home'); }, 'primary', { disabled: !playableItems(g).length }))),
     h('div', { class: 'stack' },
-      h('p', { role: 'status' }, job
-        ? `画像を取得しています… ${job.done} / ${job.total}`
-        : `出題できる ${playableItems(g).length}件 / 要確認 ${review.length}件 / 画像なし ${missing.length}件`),
+      summary, brokenNote,
       h('p', { class: 'dim' }, '難易度を上げるほど、45秒の間に出題されにくくなります。'),
       review.length > 0 && h('p', { class: 'dim' }, '要確認の画像は、ジャンルとの関連を自動で確認できなかったものです。「この画像でOK」を押すまで出題されません。'),
       h('div', { class: 'row' },
@@ -275,17 +319,7 @@ function genreImages(id) {
         button('全件を検索し直す', () => {
           if (confirm('手動で選んだ画像も含めて、すべて検索し直します。よろしいですか？')) fetchImages(g, g.items);
         }, 'small', { disabled: !!job }))),
-    h('div', { class: 'cards' }, g.items.map((item) => {
-      const status = !item.image ? 'none' : item.review ? 'review' : 'ok';
-      return h('div', { class: `card ${status}` },
-        h('button', { type: 'button', class: 'thumb', 'aria-label': `${item.name}を編集`, onclick: () => openPicker(g, item) },
-          item.image ? picture(item.image.url, item.name) : '画像なし'),
-        h('strong', {}, item.name),
-        status !== 'ok' && h('span', { class: 'tag' }, status === 'none' ? '出題されません' : '要確認'),
-        levelSelect(item, `${item.name}の難易度`, (level) => { item.level = level; touchGenre(g, item); }),
-        status === 'review' && button('この画像でOK', () => { item.review = false; touchGenre(g, item); genreImages(id); }, 'small primary'),
-        button('編集', () => openPicker(g, item), 'small', { 'aria-label': `${item.name}の名前・難易度・画像を編集` }));
-    })),
+    container,
   );
 }
 
@@ -393,6 +427,7 @@ function openPicker(genre, item) {
       h('div', {}, h('button', { class: 'btn primary', type: 'submit' }, '名前と難易度を保存'))),
     h('h3', {}, '画像を差し替える'),
     h('form', { class: 'row', onsubmit: search }, query, provider, h('button', { class: 'btn primary', type: 'submit' }, '検索')),
+    item.image && isBroken(item.image.url) && h('p', { class: 'error' }, '今の画像は、この端末で表示できません。'),
     message, grid,
     h('form', { class: 'row', onsubmit: useUrl }, url, h('button', { class: 'btn', type: 'submit' }, 'URLの画像を使う')),
     field('手元の画像を使う', h('input', { type: 'file', accept: 'image/*', onchange: useFile })),

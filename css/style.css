@@ -119,6 +119,9 @@ textarea { min-height: 260px; resize: vertical; }
 .thumb { aspect-ratio: 4/3; width: 100%; background: #fff; border: 0; border-radius: 0; overflow: hidden; display: grid; place-items: center; color: var(--dim); font-size: .9rem; padding: 0; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .card.review .thumb { border: 4px solid var(--tape); } .card.none .thumb { background: #cfd8e8; color: #3d4a70; }
+.card.broken .thumb { background: #fff; border: 4px solid var(--buzzer); color: var(--buzzer); font-weight: 700; } .broken .tag { color: var(--buzzer); }
+.cards.only-broken .card:not(.broken) { display: none; }
+.notice { padding: 14px 16px; background: var(--paper); border-left: 6px solid var(--buzzer); }
 .card strong { overflow-wrap: anywhere; line-height: 1.35; }
 .card .level { min-height: 44px; padding: 4px 8px; font-size: .95rem; }
 .tag { font-size: .85rem; color: var(--dim); overflow-wrap: anywhere; } .none .tag { color: var(--buzzer); }
