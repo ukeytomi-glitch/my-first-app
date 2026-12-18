@@ -1,6 +1,8 @@
 import { play, setMuted, unlockAudio } from './audio.js';
 import { runGame } from './game.js';
-import { PROVIDERS, buildQuery, fileToDataUrl, findImage, loadImage, mapLimit, searchImages } from './images.js';
+import {
+  PROVIDERS, buildQuery, checkTavilyKey, cleanTavilyKey, fileToDataUrl, findImage, loadImage, mapLimit, searchImages,
+} from './images.js';
 import {
   addPlayer, deleteGenre, exportAll, exportGenres, genreNameTaken, importData, openStore, parseItems,
   playableItems, removePlayer, saveGenre, state, touchGenre, updateSettings,
@@ -340,8 +342,46 @@ function history(filter = { player: '', genre: '' }) {
 function settings() {
   const provider = h('select', { onchange: () => { updateSettings({ provider: provider.value }); toast('保存しました'); } },
     Object.entries(PROVIDERS).map(([id, label]) => h('option', { value: id, selected: id === state.settings.provider }, label)));
-  const key = h('input', { type: 'password', value: state.settings.tavilyKey, autocomplete: 'off', placeholder: 'tvly-…' });
-  const saveKey = (e) => { e.preventDefault(); updateSettings({ tavilyKey: key.value.trim() }); toast(key.value.trim() ? 'APIキーを保存しました' : 'APIキーを削除しました'); };
+  // type=password だとブラウザが別サイトのパスワードを自動入力することがあるため、CSSで伏せ字にする
+  const key = h('input', {
+    class: 'secret', value: state.settings.tavilyKey, placeholder: 'tvly-…', name: 'tavily-key',
+    autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-1p-ignore': true, 'data-lpignore': 'true',
+  });
+  const keyStatus = h('p', { class: 'dim', role: 'status' });
+  const keyButton = h('button', { class: 'btn', type: 'submit' }, '確認して保存');
+  const tail = () => `末尾 ${state.settings.tavilyKey.slice(-4)}`;
+  keyStatus.textContent = state.settings.tavilyKey ? `保存済み（${tail()}）` : '未設定';
+
+  async function saveKey(e) {
+    e.preventDefault();
+    if (!key.value.trim()) {
+      updateSettings({ tavilyKey: '' });
+      keyStatus.textContent = 'キーを削除しました。';
+      return;
+    }
+    const value = cleanTavilyKey(key.value);
+    if (!value) {
+      keyStatus.textContent = 'Tavilyのキーは「tvly-」で始まります。入力内容を確認してください。';
+      return;
+    }
+    keyButton.disabled = true;
+    keyStatus.textContent = 'Tavilyに確認しています…';
+    let note = 'Tavilyで使えることを確認し、保存しました';
+    try {
+      await checkTavilyKey(value);
+    } catch (err) {
+      if (err.rejected) {
+        keyStatus.textContent = 'Tavilyがこのキーを受け付けなかったため、保存していません。Tavilyの管理画面で「tvly-」から末尾までコピーし直してください。';
+        return;
+      }
+      note = `保存しましたが、使えるかは確認できていません（${err.message}）`;
+    } finally {
+      keyButton.disabled = false;
+    }
+    key.value = value;
+    updateSettings({ tavilyKey: value });
+    keyStatus.textContent = `${note}（${tail()}）`;
+  }
 
   async function load(e) {
     const file = e.target.files[0];
@@ -361,7 +401,7 @@ function settings() {
       field('検索先', provider, '自動では、APIキーがあればTavilyを使い、見つからないときにWikipediaなどで補います。'),
       h('form', { class: 'stack', onsubmit: saveKey },
         field('Tavily APIキー', key, 'このブラウザに暗号化せず保存し、Tavilyにだけ送信します。書き出しファイルには含めません。共用の端末では使用後に空にして保存してください。'),
-        h('div', {}, h('button', { class: 'btn', type: 'submit' }, 'キーを保存')))),
+        keyStatus, h('div', {}, keyButton))),
     h('section', { class: 'stack' }, h('h2', {}, 'プレイヤー'),
       state.players.length ? h('div', { class: 'row' }, state.players.map((p) =>
         button(`${p}　×`, () => { removePlayer(p); settings(); }, 'small', { 'aria-label': `${p}を選択肢から外す` })))
