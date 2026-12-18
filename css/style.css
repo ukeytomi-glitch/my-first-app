@@ -115,6 +115,11 @@ textarea { min-height: 260px; resize: vertical; }
 .controls button:disabled { opacity: .5; }
 .playing :focus-visible { outline-color: var(--tape); }
 
+.prompt { position: absolute; inset: 0; display: grid; place-content: safe center; overflow: hidden; padding: 12px 20px; text-align: center; font-weight: 700; }
+.prompt.reading { font-size: clamp(5rem, 34vh, 17rem); line-height: 1.25; white-space: nowrap; }
+.prompt.reading.wrap { white-space: normal; overflow-wrap: anywhere; }
+.prompt.cloze { font-size: clamp(2rem, 9vh, 4.6rem); line-height: 1.5; overflow-wrap: anywhere; word-break: auto-phrase; }
+
 /* 結果 */
 .result { display: flex; flex-direction: column; gap: 20px; }
 .result .headline { padding: 20px 24px; background: var(--floor); color: #fff; font-size: clamp(2.4rem, 9vw, 4.5rem); font-weight: 700; line-height: 1.2; }
@@ -137,6 +142,13 @@ textarea { min-height: 260px; resize: vertical; }
 .card strong { overflow-wrap: anywhere; line-height: 1.35; }
 .card .level { min-height: 44px; padding: 4px 8px; font-size: .95rem; }
 .tag { font-size: .85rem; color: var(--dim); overflow-wrap: anywhere; } .none .tag { color: var(--buzzer); }
+.texts { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.question { min-height: 110px; padding: 12px 14px; display: grid; place-items: center; background: var(--paper); overflow-wrap: anywhere; line-height: 1.5; }
+.question.reading { font-size: 1.9rem; font-weight: 700; text-align: center; line-height: 1.3; }
+.types { grid-template-columns: repeat(3, 1fr); }
+.problems { margin: 0; padding: 10px 12px 10px 2em; background: var(--paper); border-left: 6px solid var(--buzzer); overflow-wrap: anywhere; }
+.preview { max-height: 340px; overflow-y: auto; }
+textarea.short { min-height: 120px; }
 .dangerzone { margin-top: 12px; padding-top: 20px; border-top: 2px solid var(--line); align-items: flex-start; }
 .edits { margin: 0; padding: 0; list-style: none; color: var(--dim); font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
 /* 使い方 */
@@ -179,6 +191,7 @@ dialog::backdrop { background: #14204ab3; }
   .startbar { margin: auto -16px -40px; padding: 10px 16px 18px; flex-direction: column; align-items: stretch; gap: 8px; }
   .list .row, .head > .row { width: 100%; } .list .btn, .head > .row .btn { flex: 1; padding: 4px 8px; }
   .cards { grid-template-columns: 1fr 1fr; }
+  .texts, .types { grid-template-columns: 1fr; } .question { min-height: 80px; }
   .rank .table { padding: 0 10px; } .rank th, .rank td { padding-right: 10px; font-size: .9rem; } .rank td.wrap { min-width: 3em; } .rank td:nth-child(2) { min-width: 5em; }
   .score { font-size: 1.3rem; flex-direction: column; }
   .hud .who { font-size: .85rem; }

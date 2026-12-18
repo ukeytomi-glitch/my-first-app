@@ -16,7 +16,7 @@ async function client(server, uid, prepare) {
   return { store, remote, flush, status, genre: (id) => store.state.genres.get(id) };
 }
 
-const create = (c, itemNames = ['犬', '猫']) => c.store.saveGenre({ name: '動物', hint: '', itemNames }).id;
+const create = (c, itemNames = ['犬', '猫']) => c.store.saveGenre({ name: '動物', hint: '', entries: itemNames.map((name) => ({ name })) }).id;
 
 async function pair(itemNames) {
   const server = fakeDatabase();

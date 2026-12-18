@@ -1,6 +1,7 @@
 // ゲーム画面: 画像の先読み → 3秒カウントダウン → 45秒ラウンド → 結果
 import { MODES, Round, ROUND_MS, WARN_MS } from './round.js';
 import { loadImage, mapLimit } from './images.js';
+import { questionText, typeOf } from './quiz.js';
 import { play } from './audio.js';
 import { LEVELS, addPlay, levelOf, playableItems } from './store.js';
 import { button, h } from './ui.js';
@@ -12,6 +13,7 @@ const PREVIOUS_MS = 1000; // ガンガンで、前の答えを表示しておく
 /** 戻り値は中断関数。onFinish(record) は終了時、onAbort(message) は中止時に呼ばれる。 */
 export function runGame(root, { genre, player, uid, ranked, mode, onFinish, onAbort }) {
   const { holdMs } = MODES[mode];
+  const type = typeOf(genre);
   let stopped = false;
   let interval = null;
   let timeout = null;
@@ -26,7 +28,7 @@ export function runGame(root, { genre, player, uid, ranked, mode, onFinish, onAb
   const time = h('div', { class: 'time', role: 'timer' }, '45.0');
   const left = h('div', { class: 'who' }, player);
   const bar = h('i');
-  const stage = h('div', { class: 'stage dark' }, h('p', {}, '画像を読み込んでいます…'));
+  const stage = h('div', { class: 'stage dark' }, h('p', {}, '準備しています…'));
   const answer = h('div', { class: 'answer', role: 'status' }); // 画像に重ならないよう、常に画像の下に場所を取っておく
   const board = h('div', { class: 'board' }, stage, answer);
   const control = (cls, action, label, name, key) =>
@@ -58,7 +60,24 @@ export function runGame(root, { genre, player, uid, ranked, mode, onFinish, onAb
   }
   document.addEventListener('keydown', onKey);
 
+  /** 問題の文字を、出題欄に収まる大きさにする。画面を回転したときにも呼ばれる。 */
+  function fitPrompt() {
+    const prompt = stage.querySelector('.prompt');
+    if (!prompt) return;
+    prompt.style.fontSize = '';
+    prompt.classList.remove('wrap');
+    const fits = () => prompt.scrollWidth <= prompt.clientWidth && prompt.scrollHeight <= prompt.clientHeight;
+    let size = parseFloat(getComputedStyle(prompt).fontSize);
+    while (!fits() && size > 12) {
+      size *= 0.93;
+      if (size < 36) prompt.classList.add('wrap'); // 1行では小さくなりすぎる長い語は折り返す
+      prompt.style.fontSize = `${size}px`;
+    }
+  }
+  window.addEventListener('resize', fitPrompt);
+
   function stop() {
+    window.removeEventListener('resize', fitPrompt);
     stopped = true;
     clearInterval(interval);
     clearTimeout(timeout);
@@ -91,13 +110,14 @@ export function runGame(root, { genre, player, uid, ranked, mode, onFinish, onAb
   }
 
   const handlers = {
-    question({ img }) {
+    question({ view }) {
       lastAdvance = performance.now();
       stage.className = 'stage';
       board.classList.remove('missed');
       if (holdMs || answer.classList.contains('passed')) hideAnswer(); // ガンガンの「前の答え」だけは、次の画像でも少しの間残す
-      stage.querySelectorAll('img, .big-text').forEach((el) => el.remove());
-      stage.prepend(img);
+      stage.querySelectorAll('img, .big-text, .prompt').forEach((el) => el.remove());
+      stage.prepend(view);
+      fitPrompt();
       left.textContent = `${player}　${round.index + 1} / ${round.queue.length}問`;
       enable(true);
     },
@@ -161,17 +181,20 @@ export function runGame(root, { genre, player, uid, ranked, mode, onFinish, onAb
   (async () => {
     const all = playableItems(genre);
     let loaded = 0;
-    const ready = (await mapLimit(all, 6, async (item) => {
+    const weight = (item) => LEVELS[levelOf(item)].weight;
+    const ready = type !== 'image' ? all.map((item) => ({
+      name: item.name, view: h('div', { class: `prompt ${type}` }, questionText(type, item)), weight: weight(item),
+    })) : (await mapLimit(all, 6, async (item) => {
       if (stopped) return null;
       const img = await loadImage(item.image.url, 8000);
       stage.firstChild.textContent = `画像を読み込んでいます… ${++loaded} / ${all.length}`;
       if (img) img.alt = '出題画像'; // 答えは入れない
-      return img && { name: item.name, img, weight: LEVELS[levelOf(item)].weight };
+      return img && { name: item.name, view: img, weight: weight(item) };
     })).filter(Boolean);
     if (stopped) return;
     if (!ready.length) {
       stop();
-      onAbort('表示できる画像がありませんでした。ジャンルの画像を確認してください。');
+      onAbort('出題できるお題がありませんでした。ジャンルのお題を確認してください。');
       return;
     }
     for (const n of ['3', '2', '1']) {

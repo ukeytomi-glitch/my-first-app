@@ -2,7 +2,7 @@
 //   index/{id}  = { updatedAt, base, by, deleted? }  更新の目印と最後に変更した人。全端末がここだけを見張る
 //   genres/{id} = { updatedAt, json }            本体。目印が変わったものだけ取得する
 // 書き込みは「base = サーバー上の版」のときだけルールで許可されるため、古い内容での上書きは起きない。
-//   creators/{id} = 作成者    edits/{id}/{お題}/{image|name|level} = { uid, at }  本体と同時に書き込む
+//   creators/{id} = 作成者    edits/{id}/{お題}/{image|name|text|level} = { uid, at }  本体と同時に書き込む
 // 拒否されたら、最新版を取得して3者間で統合してから送り直す。
 import { mergeGenres, sanitizeGenres, stampAfter } from './store.js';
 

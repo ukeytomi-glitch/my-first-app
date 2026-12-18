@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildQuery, cleanTavilyKey, contextTerms, normalizeName, rankPages } from '../js/images.js';
-import { parseItems, sanitizeGenres } from '../js/store.js';
+import { parseItems } from '../js/quiz.js';
+import { sanitizeGenres } from '../js/store.js';
 
 const page = (title, index, src = `https://x/${title}.jpg`) => ({ title, index, thumbnail: src && { source: src } });
 

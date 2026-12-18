@@ -5,12 +5,13 @@ import { runGame } from './game.js';
 import {
   PROVIDERS, buildQuery, checkImages, checkTavilyKey, cleanTavilyKey, fileToDataUrl, findImage, isBroken, loadImage, mapLimit, searchImages,
 } from './images.js';
+import { TYPES, itemKey, makeEntry, parseEntries, parseItems, questionText, toLine, typeOf } from './quiz.js';
 import { startRecords } from './records.js';
 import { MODES, compareScores, modeOf } from './round.js';
 import { startSharing } from './share.js';
 import * as store from './store.js';
 import {
-  LEVELS, addPlayer, deleteGenre, editItem, exportAll, exportGenres, genreNameTaken, importData, isLocalOnly, levelOf, openStore, parseItems,
+  LEVELS, addPlayer, deleteGenre, editItem, exportAll, exportGenres, genreNameTaken, importData, isLocalOnly, levelOf, openStore,
   playableItems, removePlayer, saveGenre, state, touchGenre, updateSettings, userNameKey,
 } from './store.js';
 import { button, download, eyeIcon, field, formatDate, h, picture, toast } from './ui.js';
@@ -219,7 +220,7 @@ function home() {
     return h('button', {
       type: 'button', class: 'tile', disabled: !canPlay(g),
       onclick: () => { session.genreId = g.id; sync(); },
-    }, h('strong', {}, g.name), h('span', {}, !n ? '使える画像がありません' : canPlay(g) ? `${n}問` : '共有していないため、記録できません'));
+    }, h('strong', {}, g.name), h('span', {}, !n ? '出題できるお題がありません' : canPlay(g) ? `${TYPES[typeOf(g)].label} ${n}問` : '共有していないため、記録できません'));
   });
   const modes = Object.entries(MODES).map(([id, m]) => h('button', {
     type: 'button', class: 'mode', onclick: () => { updateSettings({ mode: id }); sync(); },
@@ -261,7 +262,7 @@ function home() {
       h('div', { class: 'newcomer' }, field(chips.length ? 'ほかの人' : '名前', nameInput))),
     h('section', { class: 'stack' }, h('h2', {}, 'ジャンル'),
       tiles.length ? h('div', { class: 'floor' }, tiles) : h('div', { class: 'empty' },
-        h('p', {}, 'ジャンルがまだありません。お題を登録すると画像を自動で集めます。'),
+        h('p', {}, 'ジャンルがまだありません。画像・穴埋め・読み方のクイズを作れます。'),
         button('ジャンルを作る', () => go('genreForm'), 'primary'))),
     tiles.length > 0 && h('section', { class: 'stack pick-mode' }, h('h2', {}, '進み方'), h('div', { class: 'modes' }, modes)),
     tiles.length > 0 && h('div', { class: 'startbar' }, note, startButton),
@@ -369,13 +370,13 @@ function genres() {
     state.genres.size
       ? h('div', { class: 'list' }, genreList().map((g) => {
         const usable = playableItems(g).length;
-        const bad = playableItems(g).filter((i) => isBroken(i.image.url)).length; // 確認済みの分だけ
+        const bad = playableItems(g).filter((i) => i.image && isBroken(i.image.url)).length; // 確認済みの分だけ
         return h('div', {},
-          h('div', {}, h('h2', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable - bad}件${bad ? ` / 表示できない ${bad}件` : ''}${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`),
+          h('div', {}, h('h2', {}, g.name), h('p', { class: 'dim' }, `${TYPES[typeOf(g)].label} / お題 ${g.items.length}件 / 出題できる ${usable - bad}件${bad ? ` / 表示できない ${bad}件` : ''}${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`),
             creditText(g) && h('p', { class: 'dim' }, creditText(g))),
           h('div', { class: 'row' },
             sharing && me() && isLocalOnly(g) && button('みんなに共有', () => { touchGenre(g); genres(); }, 'small primary'),
-            button('お題と画像', () => go('genreImages', g.id), 'small', { 'aria-label': `${g.name}のお題と画像` }),
+            button(typeOf(g) === 'image' ? 'お題と画像' : 'お題', () => go('genreImages', g.id), 'small', { 'aria-label': `${g.name}のお題` }),
             button('遊ぶ', () => { session.genreId = g.id; go('home'); }, 'small primary', { disabled: !usable, 'aria-label': `${g.name}で遊ぶ` })));
       }))
       : h('div', { class: 'empty' }, 'まだ登録がありません。'),
@@ -385,29 +386,79 @@ function genres() {
 function genreForm(id) {
   const g = state.genres.get(id);
   if (!canEdit()) return render(h('h1', {}, g ? 'ジャンルを編集' : 'ジャンルを作る'), gate('ジャンルの作成と編集にはログインが必要です。'));
-  const initial = g?.items.map((i) => i.name) ?? [];
+  let type = typeOf(g);
+  const initial = new Set(g?.items.map((i) => itemKey(type, i)));
   const name = h('input', { value: g?.name ?? '', maxlength: 60, required: true, placeholder: '例: ちいかわ' });
   const hint = h('input', { value: g?.hint ?? '', maxlength: 100, placeholder: '例: 漫画 キャラクター' });
-  const items = h('textarea', { placeholder: 'ハチワレ\nうさぎ\nモモンガ' }, g ? g.items.map((i) => i.name).join('\n') : '');
-  const count = h('span', { class: 'dim' });
-  const updateCount = () => { count.textContent = `${parseItems(items.value).length}件（重複と空行は除きます）`; };
-  items.addEventListener('input', updateCount);
-  updateCount();
+  const items = h('textarea', {}, g ? g.items.map((i) => toLine(type, i)).join('\n') : '');
+  const count = h('p', { class: 'dim', role: 'status' });
+  const problems = h('ul', { class: 'problems' });
+  const preview = h('div', { class: 'preview' });
+  const itemsLabel = h('span');
+  const itemsHelp = h('p', { class: 'dim' });
+  const hintField = field('検索の補足ワード（任意）', hint, 'ジャンル名と一緒に検索します。「世界の建物」なら「建築」のように、お題の説明文に出てきそうな語が効果的です。');
+  const blankButton = h('div', {}, button('選んだ部分を【】で囲む', wrapBlank, 'small'));
+  const submitButton = h('button', { class: 'btn primary', type: 'submit' });
+  const kinds = Object.entries(TYPES).map(([value, t]) => h('button', {
+    type: 'button', class: 'mode', onclick: () => { type = value; syncType(); },
+  }, h('strong', {}, t.label), h('span', {}, t.text)));
+
+  function syncType() {
+    kinds.forEach((k, i) => k.setAttribute('aria-pressed', String(Object.keys(TYPES)[i] === type)));
+    const image = type === 'image';
+    itemsLabel.textContent = TYPES[type].items;
+    items.placeholder = TYPES[type].placeholder;
+    itemsHelp.textContent = [TYPES[type].help, g && (image
+      ? '名前を直すときは「お題と画像」の画面で、お題ごとの「編集」を使うと、画像と難易度が残ります。'
+      : '問題の文字を直すときは「お題」の画面で、お題ごとの「編集」を使うと、難易度が残ります。')].filter(Boolean).join(' ');
+    itemsHelp.hidden = !itemsHelp.textContent;
+    hintField.hidden = !image;
+    blankButton.hidden = type !== 'cloze';
+    submitButton.textContent = image ? '保存して画像を取得' : '保存';
+    syncItems();
+  }
+
+  /** 件数、書式の違う行、問題と答えの分かれ方を出す。 */
+  function syncItems() {
+    const { entries, errors } = parseEntries(type, items.value);
+    count.textContent = `${entries.length}件（重複と空行は除きます）`;
+    problems.hidden = !errors.length;
+    problems.replaceChildren(...errors.slice(0, 5).map((e) => h('li', {}, `${e.line}行目「${e.text.slice(0, 30)}」: ${e.message}`)),
+      ...(errors.length > 5 ? [h('li', {}, `ほか${errors.length - 5}行`)] : []));
+    preview.hidden = type === 'image' || !entries.length;
+    preview.replaceChildren(...(preview.hidden ? [] : [table(['番号', '問題', '答え'], entries.map((e, i) => [i + 1, questionText(type, e), e.name]))]));
+  }
+
+  function wrapBlank() {
+    const { selectionStart: from, selectionEnd: to, value } = items;
+    items.setRangeText(`【${value.slice(from, to)}】`, from, to, 'end');
+    if (from === to) items.setSelectionRange(from + 1, from + 1);
+    items.focus();
+    syncItems();
+  }
+
+  items.addEventListener('input', syncItems);
+  syncType();
 
   function submit(e) {
     e.preventDefault();
     if (!canEdit()) return toast('ログインしてから保存してください');
-    const data = { id, name: name.value.trim(), hint: hint.value.trim(), itemNames: parseItems(items.value) };
+    const { entries, errors } = parseEntries(type, items.value);
+    const data = { id, type, name: name.value.trim(), hint: hint.value.trim(), entries };
     if (!data.name) return toast('ジャンル名を入力してください');
-    if (!data.itemNames.length) return toast('お題を1件以上入力してください');
+    if (errors.length) {
+      problems.scrollIntoView({ block: 'center' });
+      return toast(`${errors[0].line}行目を直してください: ${errors[0].message}`);
+    }
+    if (!entries.length) return toast('お題を1件以上入力してください');
     if (genreNameTaken(data.name, id)) return toast('同じ名前のジャンルがすでにあります');
     // 編集中に他の人が追加したお題を消さない
-    const added = g?.items.map((i) => i.name).filter((n) => !initial.includes(n)) ?? [];
-    data.itemNames = parseItems([...data.itemNames, ...added].join('\n'));
+    const known = new Set([...initial, ...entries.map((e) => itemKey(type, e))]);
+    for (const i of g?.items ?? []) if (!known.has(itemKey(type, i))) entries.push({ name: i.name, ...(i.text && { text: i.text }) });
     const contextChanged = g && (g.name !== data.name || g.hint !== data.hint);
     const genre = saveGenre(data);
     go('genreImages', genre.id);
-    fetchImages(genre, genre.items.filter((i) => !i.image || (i.review && contextChanged)));
+    if (type === 'image') fetchImages(genre, genre.items.filter((i) => !i.image || (i.review && contextChanged)));
   }
 
   function remove() {
@@ -419,12 +470,14 @@ function genreForm(id) {
   render(
     h('h1', {}, g ? 'ジャンルを編集' : 'ジャンルを作る'),
     h('form', { class: 'stack', style: 'gap:18px', onsubmit: submit },
+      g ? h('p', { class: 'dim' }, `種類: ${TYPES[type].label}（あとから変えられません）`)
+        : h('div', { class: 'stack' }, h('h2', {}, 'クイズの種類'), h('div', { class: 'modes types' }, kinds), h('p', { class: 'dim' }, '種類は、保存したあとは変えられません。')),
       field('ジャンル名', name),
-      field('検索の補足ワード（任意）', hint, 'ジャンル名と一緒に検索します。「世界の建物」なら「建築」のように、お題の説明文に出てきそうな語が効果的です。'),
-      h('div', { class: 'stack' }, field('お題（1行に1つ）', items, g && '名前を直すときは「お題と画像」の画面で、お題ごとの「編集」を使うと、画像と難易度が残ります。'), count),
-      sharing && h('p', { class: 'dim' }, `保存すると、ジャンル名・お題・画像が、このアプリを開いた全員に表示されます。編集した人として「${me().name}」の名前が残ります。`),
+      hintField,
+      h('div', { class: 'stack' }, field(itemsLabel, items), itemsHelp, blankButton, count, problems, preview),
+      sharing && h('p', { class: 'dim' }, `保存すると、ジャンル名とお題が、このアプリを開いた全員に表示されます。編集した人として「${me().name}」の名前が残ります。`),
       h('div', { class: 'row' },
-        h('button', { class: 'btn primary', type: 'submit' }, '保存して画像を取得'),
+        submitButton,
         button('キャンセル', () => (g ? go('genreImages', id) : go('genres'))))),
     g && me()?.admin && !isLocalOnly(g) && creatorPicker(g),
     g && !canDelete(g) && h('p', { class: 'dim' }, 'このジャンルを削除できるのは、作成者と管理者だけです。'),
@@ -477,6 +530,7 @@ async function fetchImages(genre, targets) {
 function genreImages(id) {
   const g = state.genres.get(id);
   if (!g) return go('genres');
+  if (typeOf(g) !== 'image') return genreTexts(g);
   const job = jobs.get(id);
   const editable = canEdit();
   const edits = sharing && !isLocalOnly(g) ? watch(`edits/${id}`) : undefined;
@@ -494,7 +548,7 @@ function genreImages(id) {
     const tag = h('span', { class: 'tag' });
     const el = h('div', { class: 'card' }, thumb, h('strong', {}, item.name), tag,
       levelSelect(item, `${item.name}の難易度`, (level) => editItem(g, item, { level }), !editable),
-      edits && editNote(edits[item.id]),
+      edits && editNote(edits[item.id], IMAGE_FIELDS),
       editable && item.image && item.review && button('この画像でOK', () => { item.review = false; touchGenre(g, item); genreImages(id); }, 'small primary'),
       editable && button('編集', () => openPicker(g, item), 'small', { 'aria-label': `${item.name}の名前・難易度・画像を編集` }));
     return { item, el, thumb, tag, shown: null };
@@ -551,9 +605,66 @@ function genreImages(id) {
   );
 }
 
+/** 文字で出題するジャンルのお題一覧。 */
+function genreTexts(g) {
+  const type = typeOf(g);
+  const editable = canEdit();
+  const edits = sharing && !isLocalOnly(g) ? watch(`edits/${g.id}`) : undefined;
+  render(
+    h('div', { class: 'head' }, h('h1', {}, g.name),
+      h('div', { class: 'row' },
+        editable && button('ジャンルを編集', () => go('genreForm', g.id)),
+        button('遊ぶ', () => { session.genreId = g.id; go('home'); }, 'primary', { disabled: !playableItems(g).length }))),
+    h('div', { class: 'stack' },
+      creditText(g) && h('p', { class: 'dim' }, creditText(g)),
+      h('p', {}, `${TYPES[type].label} / 出題できる ${playableItems(g).length}件`),
+      !editable && gate('お題の編集にはログインが必要です。'),
+      h('p', { class: 'dim' }, '難易度を上げるほど、45秒の間に出題されにくくなります。')),
+    h('div', { class: 'cards texts' }, g.items.map((item) => h('div', { class: 'card' },
+      h('p', { class: `question ${type}` }, questionText(type, item) || '問題文がありません（出題されません）'),
+      h('strong', {}, item.name),
+      levelSelect(item, `${item.name}の難易度`, (level) => editItem(g, item, { level }), !editable),
+      edits && editNote(edits[item.id], TEXT_FIELDS),
+      editable && button('編集', () => openTextEditor(g, item), 'small', { 'aria-label': `${item.name}の問題・答え・難易度を編集` })))),
+  );
+}
+
+function openTextEditor(genre, item) {
+  if (!canEdit()) return;
+  const type = typeOf(genre);
+  const text = type === 'cloze' ? h('textarea', { class: 'short', maxlength: 500 }, item.text ?? '') : h('input', { value: item.text ?? '', maxlength: 500, required: true });
+  const name = h('input', { value: item.name, maxlength: 200, required: true });
+  const level = levelSelect(item, '難易度');
+  const message = h('p', { class: 'error', role: 'alert' });
+  const dialog = h('dialog', { onclose: () => dialog.remove() });
+  function save(e) {
+    e.preventDefault();
+    const { entry, error } = makeEntry(type, { text: text.value.replace(/\s*\n\s*/g, ' '), name: name.value });
+    const taken = entry && genre.items.some((i) => i !== item && itemKey(type, i) === itemKey(type, entry));
+    message.textContent = error ?? (taken ? '同じ問題がすでにあります' : '');
+    if (message.textContent) return;
+    if (!canEdit()) return toast('ログインしてから保存してください');
+    editItem(genre, item, { ...entry, level: level.value });
+    dialog.close();
+    if (current.view === 'genreImages') genreImages(genre.id);
+  }
+  dialog.append(h('form', { class: 'stack', style: 'gap:16px', onsubmit: save },
+    h('h2', {}, 'お題を編集'),
+    field(TYPES[type].noun, text, type === 'cloze' && TYPES.cloze.help),
+    type === 'reading' && field('読み方（答え）', name),
+    field('難易度', level),
+    message,
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit' }, '保存'), button('キャンセル', () => dialog.close()))));
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+const IMAGE_FIELDS = [['image', '画像'], ['name', '名前'], ['level', '難易度']];
+const TEXT_FIELDS = [['text', '問題'], ['name', '答え'], ['level', '難易度']];
+
 /** お題の項目ごとに、最後に変えた人と日時を出す。 */
-function editNote(fields) {
-  const rows = [['image', '画像'], ['name', '名前'], ['level', '難易度']].filter(([f]) => fields?.[f]);
+function editNote(fields, labels) {
+  const rows = labels.filter(([f]) => fields?.[f]);
   return h('ul', { class: 'edits' }, rows.length
     ? rows.map(([f, label]) => h('li', {}, `${label}: ${userName(fields[f].uid)}（${formatDate(fields[f].at)}）`))
     : h('li', {}, '編集した人の記録なし'));
@@ -824,7 +935,7 @@ function help() {
   render(
     h('h1', {}, '使い方'),
     h('section', { class: 'stack guide' }, h('h2', {}, 'ゲームで遊ぶとき'),
-      h('p', {}, '画像を見て答える45秒のクイズです。挑戦する人が声に出して答え、進行役がボタンを押します。'),
+      h('p', {}, '画像や文字の問題に答える45秒のクイズです。挑戦する人が声に出して答え、進行役がボタンを押します。'),
       steps(
         sharing ? '「プレイ」で、モード、挑戦する人、ジャンル、進み方を選びます。' : '「プレイ」で、挑戦する人、ジャンル、進み方を選びます。',
         '「スタート」を押すと、3秒のカウントダウンのあとに始まります。',
@@ -852,11 +963,14 @@ function help() {
     h('section', { class: 'stack guide' }, h('h2', {}, 'ジャンルを作るとき'),
       steps(
         '「ジャンル」の「ジャンルを作る」を押します。',
-        'ジャンル名、お題（1行に1つ）を入力します。お題の名前が、そのままクイズの答えになります。',
-        '「保存して画像を取得」を押すと、画像を自動で探します。お題が多いと数分かかることがあります。',
-        '「お題と画像」の画面で、お題に合った画像か確かめます。違っていたら「編集」で差し替えます。',
-        '「編集」では、お題の名前と難易度も変えられます。'),
-      h('h3', {}, 'お題に出る表示'),
+        'クイズの種類を選び、ジャンル名と問題を1行に1つずつ入力します。',
+        '保存すると「お題」の画面が開きます。「編集」で、問題や答え、難易度を変えられます。'),
+      h('h3', {}, 'クイズの種類と書き方'),
+      terms('states',
+        ['', '画像', 'お題の名前だけを書きます（例: 富士山）。保存すると画像を自動で探すので、合っているか確かめてください。お題が多いと数分かかることがあります。'],
+        ['', '穴埋め', '答えを【】で囲みます（例: 日本で一番高い山は【富士山】です）。2つ以上囲むと、全部言えたら正解です。'],
+        ['', '読み方', '問題と読み方を空白で区切ります（例: 海豚　いるか）。Excelの2列をそのまま貼り付けられます。']),
+      h('h3', {}, '画像のお題に出る表示'),
       terms('states',
         ['', '要確認', 'ジャンルに合う画像か、自動では確かめられなかったものです。合っていれば「この画像でOK」を押すと出題されます。'],
         ['', '画像なし', '画像が見つからなかったものです。出題されません。「画像なしを再検索」か「編集」で画像を選びます。'],
