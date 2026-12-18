@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "index": {
+      ".read": true,
+      "$id": {
+        ".write": "newData.exists() && $id.matches(/^[A-Za-z0-9_-]{1,64}$/) && (data.exists() ? newData.child('base').val() === data.child('updatedAt').val() : !newData.child('base').exists())",
+        ".validate": "newData.hasChildren(['updatedAt'])",
+        "updatedAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "base": { ".validate": "newData.isString()" },
+        "deleted": { ".validate": "newData.val() === true" },
+        "$other": { ".validate": false }
+      }
+    },
+    "genres": {
+      "$id": {
+        ".read": true,
+        ".write": "newData.parent().parent().child('index').child($id).child('updatedAt').val() !== data.parent().parent().child('index').child($id).child('updatedAt').val() && (newData.exists() ? (newData.child('updatedAt').val() === newData.parent().parent().child('index').child($id).child('updatedAt').val() && !newData.parent().parent().child('index').child($id).child('deleted').exists()) : newData.parent().parent().child('index').child($id).child('deleted').val() === true)",
+        ".validate": "newData.hasChildren(['updatedAt', 'json'])",
+        "updatedAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "json": { ".validate": "newData.isString() && newData.val().length <= 6000000" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

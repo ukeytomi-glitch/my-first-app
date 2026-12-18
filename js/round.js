@@ -3,20 +3,22 @@ export const ROUND_MS = 45_000;
 export const PASS_MS = 3_000;
 export const WARN_MS = 10_000;
 
-export function shuffle(list, rng = Math.random) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+/**
+ * 重みつきシャッフル。weight が大きいものほど前に来やすい（同じ重みなら普通のシャッフルと同じ）。
+ * 45秒で全部は出し切れないとき、後ろのお題ほど出題されないため、重みがそのまま出やすさになる。
+ */
+export function weightedShuffle(list, rng = Math.random) {
+  return list
+    .map((item) => ({ item, key: -Math.log(1 - rng()) / (item.weight ?? 1) }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ item }) => item);
 }
 
 export class Round {
   /** onEvent(type, data): question / correct / wrong / pass / warning / clear / timeup */
   constructor(items, { now = () => performance.now(), rng = Math.random, onEvent = () => {} } = {}) {
     if (!items.length) throw new Error('出題できるお題がありません');
-    this.queue = shuffle(items, rng);
+    this.queue = weightedShuffle(items, rng);
     this.now = now;
     this.onEvent = onEvent;
     this.index = 0;

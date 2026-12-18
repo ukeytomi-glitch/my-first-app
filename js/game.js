@@ -2,7 +2,7 @@
 import { Round, ROUND_MS, WARN_MS } from './round.js';
 import { loadImage, mapLimit } from './images.js';
 import { play } from './audio.js';
-import { addPlay, playableItems } from './store.js';
+import { LEVELS, addPlay, levelOf, playableItems } from './store.js';
 import { button, h } from './ui.js';
 
 const KEYS = { KeyO: 'correct', KeyX: 'wrong', KeyP: 'pass' };
@@ -133,7 +133,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
       const img = await loadImage(item.image.url, 8000);
       stage.firstChild.textContent = `画像を読み込んでいます… ${++loaded} / ${all.length}`;
       if (img) img.alt = '出題画像'; // 答えは入れない
-      return img && { name: item.name, img };
+      return img && { name: item.name, img, weight: LEVELS[levelOf(item)].weight };
     })).filter(Boolean);
     if (stopped) return;
     if (!ready.length) {
