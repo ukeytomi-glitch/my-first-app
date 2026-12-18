@@ -1,5 +1,5 @@
 // ゲーム画面: 画像の先読み → 3秒カウントダウン → 45秒ラウンド → 結果
-import { Round, ROUND_MS, WARN_MS } from './round.js';
+import { MODES, Round, ROUND_MS, WARN_MS } from './round.js';
 import { loadImage, mapLimit } from './images.js';
 import { play } from './audio.js';
 import { LEVELS, addPlay, levelOf, playableItems } from './store.js';
@@ -7,10 +7,11 @@ import { button, h } from './ui.js';
 
 const KEYS = { KeyO: 'correct', KeyX: 'wrong', KeyP: 'pass' };
 const DOUBLE_TAP_MS = 250;
-const CORRECT_MS = 1000; // 正解した答えを表示しておく時間
+const PREVIOUS_MS = 1000; // ガンガンで、前の答えを表示しておく時間
 
 /** 戻り値は中断関数。onFinish(record) は終了時、onAbort(message) は中止時に呼ばれる。 */
-export function runGame(root, { genre, player, onFinish, onAbort }) {
+export function runGame(root, { genre, player, mode, onFinish, onAbort }) {
+  const { holdMs } = MODES[mode];
   let stopped = false;
   let interval = null;
   let timeout = null;
@@ -71,9 +72,9 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
   }
 
   /** 正解とパスの答えを同じ場所に出す。長い答えは、欄に収まるまで文字を小さくする。 */
-  function showAnswer(text, cls) {
+  function showAnswer(cls, ...text) {
     clearTimeout(answerTimer);
-    const label = h('span', {}, text);
+    const label = h('span', {}, ...text);
     answer.className = `answer ${cls}`;
     answer.replaceChildren(label);
     let size = parseFloat(getComputedStyle(label).fontSize);
@@ -94,7 +95,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
       lastAdvance = performance.now();
       stage.className = 'stage';
       board.classList.remove('missed');
-      if (answer.classList.contains('passed')) hideAnswer(); // 正解の答えは、次の画像に進んでも少しの間残す
+      if (holdMs || answer.classList.contains('passed')) hideAnswer(); // ガンガンの「前の答え」だけは、次の画像でも少しの間残す
       stage.querySelectorAll('img, .big-text').forEach((el) => el.remove());
       stage.prepend(img);
       left.textContent = `${player}　${round.index + 1} / ${round.queue.length}問`;
@@ -103,8 +104,14 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     correct({ name }) {
       play('correct');
       hits.textContent = `◯ ${round.correctCount}`;
-      showAnswer(`◯ ${name}`, 'correct');
-      answerTimer = setTimeout(hideAnswer, CORRECT_MS);
+      if (holdMs) {
+        enable(false);
+        board.classList.remove('missed');
+        showAnswer('correct', `◯ ${name}`);
+      } else {
+        showAnswer('correct', h('small', {}, '前の答え '), name);
+        answerTimer = setTimeout(hideAnswer, PREVIOUS_MS);
+      }
     },
     wrong() {
       play('wrong');
@@ -114,7 +121,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     pass({ name }) {
       play('pass');
       enable(false);
-      showAnswer(name, 'passed');
+      showAnswer('passed', name);
     },
     warning() { play('warning'); frame.querySelector('.hud').parentElement.classList.add('warn'); },
     clear: () => finish('clear', 'クリア！'),
@@ -126,7 +133,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     document.removeEventListener('keydown', onKey);
     enable(false);
     paint();
-    const record = { player, genreId: genre.id, genreName: genre.name, ...round.summary() };
+    const record = { player, genreId: genre.id, genreName: genre.name, mode, ...round.summary() };
     addPlay(record); // 演出中に閉じられても残るよう先に保存する
     play(sound);
     showBig(text, 'dark finish');
@@ -177,7 +184,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     play('start');
     await wait(600);
     if (stopped) return;
-    round = new Round(ready, { onEvent: (type, data) => handlers[type](data) });
+    round = new Round(ready, { holdMs, onEvent: (type, data) => handlers[type](data) });
     round.start();
     interval = setInterval(tick, 50);
   })();

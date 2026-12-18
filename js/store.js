@@ -1,5 +1,6 @@
 // 永続化（IndexedDB）。起動時に全件をメモリへ読み、変更は1件ずつ書き込む。
 import { normalizeName } from './images.js';
+import { MODES } from './round.js';
 
 const TABLES = ['genres', 'plays', 'genreLog', 'kv'];
 let db = null;
@@ -11,7 +12,7 @@ export const state = {
   plays: [],
   genreLog: [],
   players: [],
-  settings: { provider: 'auto', tavilyKey: '', muted: false },
+  settings: { provider: 'auto', tavilyKey: '', muted: false, mode: 'jikkuri' },
   deletedGenres: {}, // 同梱データの復活を防ぐための削除記録 { id: 削除日時 }
   pending: {}, // 共有データベースへ未送信の変更 { id: true }
   synced: {}, // 最後に同期した版 { id: { v: 更新日時, ids: お題のID } }
@@ -285,7 +286,7 @@ export function importData(data) {
     return fresh.length;
   };
   const plays = merge('plays', list(data.plays).map((p) => ({
-    id: str(p.id), at: date(p.at), player: str(p.player), genreId: str(p.genreId), genreName: str(p.genreName),
+    id: str(p.id), at: date(p.at), player: str(p.player), genreId: str(p.genreId), genreName: str(p.genreName), mode: Object.hasOwn(MODES, str(p.mode)) ? p.mode : '',
     correct: num(p.correct), wrong: num(p.wrong), passed: num(p.passed), asked: num(p.asked), total: num(p.total),
     cleared: p.cleared === true, remaining: num(p.remaining),
   })));
