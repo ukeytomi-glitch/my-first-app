@@ -17,17 +17,19 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
   let lastAdvance = -Infinity;
   let lastSecond = null;
 
-  const score = h('div', { class: 'score' }, '○ 0');
+  const hits = h('span', {}, '◯ 0');
+  const misses = h('span', {}, '× 0');
+  const score = h('div', { class: 'score' }, hits, misses);
   const time = h('div', { class: 'time', role: 'timer' }, '45.0');
-  const left = h('div', { class: 'dim' }, player);
+  const left = h('div', { class: 'who' }, player);
   const bar = h('i');
   const stage = h('div', { class: 'stage dark' }, h('p', {}, '画像を読み込んでいます…'));
   const control = (cls, action, label, name, key) =>
     h('button', { type: 'button', class: cls, disabled: true, onclick: () => act(action) }, label, h('small', {}, `${name}［${key}］`));
   const controls = [
-    control('ok', 'correct', '○', '正解', 'O'),
+    control('ok', 'correct', '◯', '正解', 'O'),
     control('ng', 'wrong', '×', '不正解', 'X'),
-    control('ps', 'pass', 'パス', '3秒後に次へ', 'P'),
+    control('ps', 'pass', 'パス', '答えを見る', 'P'),
   ];
   const frame = h('div', { style: 'display:contents' },
     h('div', { class: 'hud' }, score, time, h('div', {}, left, button('中断', () => { stop(); onAbort(); }, 'small'))),
@@ -60,7 +62,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
 
   function showBig(text, cls = 'dark') {
     stage.className = `stage ${cls}`;
-    stage.replaceChildren(h('div', { class: 'big-text pop' }, text));
+    stage.replaceChildren(h('div', { class: 'big-text' }, text));
   }
 
   const handlers = {
@@ -74,15 +76,16 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
     },
     correct({ name }) {
       play('correct');
-      score.textContent = `○ ${round.correctCount}`;
+      hits.textContent = `◯ ${round.correctCount}`;
       stage.querySelector('.hit')?.remove();
-      stage.append(h('div', { class: 'hit', onanimationend: (e) => e.target.remove() }, name));
+      const hit = h('div', { class: 'hit' }, name);
+      stage.append(hit);
+      setTimeout(() => hit.remove(), 1000);
     },
     wrong() {
       play('wrong');
-      stage.classList.remove('shake');
-      void stage.offsetWidth; // アニメーションを最初から再生する
-      stage.classList.add('shake');
+      misses.textContent = `× ${round.wrongCount}`;
+      stage.classList.add('missed'); // 次の問題に進むまで赤枠を出す
     },
     pass({ name }) {
       play('pass');
@@ -91,8 +94,8 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
       stage.append(h('div', { class: 'answer' }, name));
     },
     warning() { play('warning'); frame.querySelector('.hud').parentElement.classList.add('warn'); },
-    clear: () => finish('clear', 'CLEAR!!'),
-    timeup: () => finish('timeup', 'TIME UP'),
+    clear: () => finish('clear', 'クリア！'),
+    timeup: () => finish('timeup', '時間切れ'),
   };
 
   async function finish(sound, text) {
@@ -147,7 +150,7 @@ export function runGame(root, { genre, player, onFinish, onAbort }) {
       await wait(1000);
       if (stopped) return;
     }
-    showBig('START!', 'dark finish');
+    showBig('スタート！', 'dark finish');
     play('start');
     await wait(600);
     if (stopped) return;

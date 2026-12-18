@@ -71,30 +71,31 @@ for (const type of ['pointerup', 'pointercancel']) document.addEventListener(typ
 
 function home() {
   const nameInput = h('input', {
-    value: session.player, placeholder: '新しい名前を入力', maxlength: 30, 'aria-label': 'プレイヤー名',
+    value: state.players.includes(session.player) ? '' : session.player, placeholder: '名前を入力', maxlength: 30,
     oninput: () => { session.player = nameInput.value.trim(); sync(); },
   });
-  const chips = h('div', { class: 'row' });
-  const floor = h('div', { class: 'floor' });
-  const startButton = button('開始', start, 'primary big');
-  const note = h('p', { class: 'dim' });
+  const chips = state.players.map((p) => h('button', {
+    type: 'button', class: 'chip',
+    onclick: () => { session.player = p; nameInput.value = ''; sync(); },
+  }, p));
+  const list = genreList();
+  const tiles = list.map((g) => {
+    const n = playableItems(g).length;
+    return h('button', {
+      type: 'button', class: 'tile', disabled: !n,
+      onclick: () => { session.genreId = g.id; sync(); },
+    }, h('strong', {}, g.name), h('span', {}, n ? `${n}問` : '使える画像がありません'));
+  });
+  const startButton = button('スタート', start, 'buzzer');
+  const note = h('p', { role: 'status' });
 
   function sync() {
-    chips.replaceChildren(...state.players.map((p) => h('button', {
-      type: 'button', class: 'chip', 'aria-pressed': String(p === session.player),
-      onclick: () => { session.player = p; nameInput.value = p; sync(); },
-    }, p)));
-    floor.replaceChildren(...genreList().map((g) => {
-      const n = playableItems(g).length;
-      return h('button', {
-        type: 'button', class: 'tile', disabled: !n, 'aria-pressed': String(g.id === session.genreId),
-        onclick: () => { session.genreId = g.id; sync(); },
-      }, h('strong', {}, g.name), h('span', { class: 'dim' }, n ? `${n}問` : '使える画像がありません'));
-    }));
+    chips.forEach((c, i) => c.setAttribute('aria-pressed', String(state.players[i] === session.player)));
+    tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(list[i].id === session.genreId)));
     const genre = state.genres.get(session.genreId);
     const ready = genre && playableItems(genre).length > 0;
     startButton.disabled = !session.player || !ready;
-    note.textContent = !session.player ? 'プレイヤー名を決めてください' : !ready ? 'ジャンルを選んでください' : `${session.player} さんが「${genre.name}」に挑戦`;
+    note.textContent = !session.player ? '挑戦する人を決めてください' : !ready ? 'ジャンルを選んでください' : `${session.player} さんが「${genre.name}」に挑戦`;
   }
 
   function start() {
@@ -105,12 +106,14 @@ function home() {
 
   sync();
   render(
-    h('section', { class: 'stack' }, h('h2', {}, '挑戦者'), chips, nameInput),
+    h('section', { class: 'stack' }, h('h2', {}, '挑戦する人'),
+      chips.length > 0 && h('div', { class: 'row' }, chips),
+      h('div', { class: 'newcomer' }, field(chips.length ? 'ほかの人' : '名前', nameInput))),
     h('section', { class: 'stack' }, h('h2', {}, 'ジャンル'),
-      state.genres.size ? floor : h('div', { class: 'empty' },
+      tiles.length ? h('div', { class: 'floor' }, tiles) : h('div', { class: 'empty' },
         h('p', {}, 'ジャンルがまだありません。お題を登録すると画像を自動で集めます。'),
         button('ジャンルを作る', () => go('genreForm'), 'primary'))),
-    state.genres.size > 0 && h('div', { class: 'row' }, startButton, note),
+    tiles.length > 0 && h('div', { class: 'startbar' }, note, startButton),
   );
 }
 
@@ -128,9 +131,9 @@ function game() {
 }
 
 function result(r) {
-  render(h('section', { class: 'result' },
-    h('div', { class: 'headline' }, r.cleared ? 'CLEAR!!' : 'TIME UP'),
-    h('p', {}, `${r.player} さん「${r.genreName}」`),
+  render(h('section', { class: `result ${r.cleared ? 'cleared' : ''}` },
+    h('div', { class: 'headline' }, r.cleared ? 'クリア！' : '時間切れ'),
+    h('h2', {}, `${r.player} さん「${r.genreName}」`),
     h('div', { class: 'num' }, r.correct, h('small', {}, ` 問正解 / ${r.asked}問出題`)),
     h('p', { class: 'dim' }, `残り ${r.remaining.toFixed(1)}秒　× ${r.wrong}回　パス ${r.passed}回　全${r.total}問`),
     h('div', { class: 'row' },
@@ -150,18 +153,11 @@ function genres() {
       ? h('div', { class: 'list' }, genreList().map((g) => {
         const usable = playableItems(g).length;
         return h('div', {},
-          h('div', {}, h('strong', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable}件${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`)),
+          h('div', {}, h('h2', {}, g.name), h('p', { class: 'dim' }, `お題 ${g.items.length}件 / 出題できる ${usable}件${sharing && isLocalOnly(g) ? ' / この端末だけ' : ''}`)),
           h('div', { class: 'row' },
             sharing && isLocalOnly(g) && button('みんなに共有', () => { touchGenre(g); genres(); }, 'small primary'),
-            button('画像を確認', () => go('genreImages', g.id), 'small'),
-            button('編集', () => go('genreForm', g.id), 'small'),
-            button('削除', () => {
-              const user = askUser();
-              if (user && confirm(`「${g.name}」を${sharing && !isLocalOnly(g) ? '全員の画面から' : ''}削除しますか？プレイ履歴は残ります。`)) {
-                deleteGenre(g, user);
-                genres();
-              }
-            }, 'small danger')));
+            button('お題と画像', () => go('genreImages', g.id), 'small', { 'aria-label': `${g.name}のお題と画像` }),
+            button('遊ぶ', () => { session.genreId = g.id; go('home'); }, 'small primary', { disabled: !usable, 'aria-label': `${g.name}で遊ぶ` })));
       }))
       : h('div', { class: 'empty' }, 'まだ登録がありません。'),
   );
@@ -199,18 +195,29 @@ function genreForm(id) {
     fetchImages(genre, genre.items.filter((i) => !i.image || (i.review && contextChanged)));
   }
 
+  function remove() {
+    const user = askUser();
+    if (!user || !confirm(`「${g.name}」を${sharing && !isLocalOnly(g) ? '全員の画面から' : ''}削除しますか？プレイ履歴は残ります。`)) return;
+    if (state.genres.has(id)) deleteGenre(g, user); // 確認中に他の人が削除していることもある
+    go('genres');
+  }
+
   render(
     h('h1', {}, g ? 'ジャンルを編集' : 'ジャンルを作る'),
     h('form', { class: 'stack', style: 'gap:18px', onsubmit: submit },
       field('ジャンル名', name),
       field('検索の補足ワード（任意）', hint, 'ジャンル名と一緒に検索します。「世界の建物」なら「建築」のように、お題の説明文に出てきそうな語が効果的です。'),
-      h('div', { class: 'stack' }, field('お題（1行に1つ）', items, g && '名前を直すときは「画像を確認」→「編集」を使うと、画像と難易度が残ります。'), count),
+      h('div', { class: 'stack' }, field('お題（1行に1つ）', items, g && '名前を直すときは「お題と画像」の画面で、お題ごとの「編集」を使うと、画像と難易度が残ります。'), count),
       field('登録者名', user, 'この端末の更新履歴に残ります。'),
       sharing && h('p', { class: 'dim' }, '保存すると、ジャンル名・お題・画像が、このアプリを開いた全員に表示されます。'),
       h('datalist', { id: 'players' }, state.players.map((p) => h('option', { value: p }))),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', type: 'submit' }, '保存して画像を取得'),
-        button('キャンセル', () => go('genres')))),
+        button('キャンセル', () => (g ? go('genreImages', id) : go('genres'))))),
+    g && h('section', { class: 'stack dangerzone' },
+      h('h2', {}, 'ジャンルを削除'),
+      h('p', {}, sharing && !isLocalOnly(g) ? '全員の画面から消えます。プレイ履歴は残ります。' : 'この端末から消えます。プレイ履歴は残ります。'),
+      button('このジャンルを削除', remove, 'danger')),
   );
 }
 
@@ -250,16 +257,16 @@ function genreImages(id) {
   render(
     h('div', { class: 'head' }, h('h1', {}, g.name),
       h('div', { class: 'row' },
-        button('編集', () => go('genreForm', id)),
-        button('このジャンルで遊ぶ', () => { session.genreId = id; go('home'); }, 'primary', { disabled: !playableItems(g).length }))),
+        button('ジャンルを編集', () => go('genreForm', id)),
+        button('遊ぶ', () => { session.genreId = id; go('home'); }, 'primary', { disabled: !playableItems(g).length }))),
     h('div', { class: 'stack' },
       h('p', { role: 'status' }, job
         ? `画像を取得しています… ${job.done} / ${job.total}`
         : `出題できる ${playableItems(g).length}件 / 要確認 ${review.length}件 / 画像なし ${missing.length}件`),
       h('p', { class: 'dim' }, '難易度を上げるほど、45秒の間に出題されにくくなります。'),
-      review.length > 0 && h('p', { class: 'dim' }, '要確認の画像は、ジャンルとの関連を自動で確認できなかったものです。承認するまで出題されません。'),
+      review.length > 0 && h('p', { class: 'dim' }, '要確認の画像は、ジャンルとの関連を自動で確認できなかったものです。「この画像でOK」を押すまで出題されません。'),
       h('div', { class: 'row' },
-        review.length > 0 && button(`要確認をすべて承認（${review.length}件）`, () => {
+        review.length > 0 && button(`要確認をすべてOKにする（${review.length}件）`, () => {
           review.forEach((i) => { i.review = false; });
           touchGenre(g, ...review);
           genreImages(id);
@@ -274,11 +281,10 @@ function genreImages(id) {
         h('button', { type: 'button', class: 'thumb', 'aria-label': `${item.name}を編集`, onclick: () => openPicker(g, item) },
           item.image ? picture(item.image.url, item.name) : '画像なし'),
         h('strong', {}, item.name),
-        h('span', { class: 'tag', title: item.image?.label }, { none: '出題されません', review: '要確認', ok: '出題OK' }[status]),
+        status !== 'ok' && h('span', { class: 'tag' }, status === 'none' ? '出題されません' : '要確認'),
         levelSelect(item, `${item.name}の難易度`, (level) => { item.level = level; touchGenre(g, item); }),
-        h('div', { class: 'row' },
-          status === 'review' && button('承認', () => { item.review = false; touchGenre(g, item); genreImages(id); }, 'small primary'),
-          button('編集', () => openPicker(g, item), 'small', { 'aria-label': `${item.name}の名前・難易度・画像を編集` })));
+        status === 'review' && button('この画像でOK', () => { item.review = false; touchGenre(g, item); genreImages(id); }, 'small primary'),
+        button('編集', () => openPicker(g, item), 'small', { 'aria-label': `${item.name}の名前・難易度・画像を編集` }));
     })),
   );
 }
@@ -420,8 +426,8 @@ function history(filter = { player: '', genre: '' }) {
     h('section', { class: 'stack' }, h('h2', {}, 'プレイ履歴'),
       state.plays.length > 0 && h('div', { class: 'row' },
         select('player', 'すべてのプレイヤー', unique('player')), select('genre', 'すべてのジャンル', unique('genreName'))),
-      table(['日時', 'プレイヤー', 'ジャンル', '正解', '出題', 'CLEAR', '残り時間'], plays.map((p) => [
-        formatDate(p.at), p.player, p.genreName, p.correct, `${p.asked} / ${p.total}`, p.cleared ? 'CLEAR' : '—', `${p.remaining.toFixed(1)}秒`]))),
+      table(['日時', 'プレイヤー', 'ジャンル', '正解', '出題', '結果', '残り時間'], plays.map((p) => [
+        formatDate(p.at), p.player, p.genreName, p.correct, `${p.asked} / ${p.total}`, p.cleared ? 'クリア' : '時間切れ', `${p.remaining.toFixed(1)}秒`]))),
     h('section', { class: 'stack' }, h('h2', {}, 'ジャンルの追加・更新履歴'),
       table(['日時', 'ユーザー', 'ジャンル', '操作', 'お題数'], newestFirst(state.genreLog).map((r) => [
         formatDate(r.at), r.user, r.genreName, r.action, r.itemCount]))),
@@ -515,7 +521,7 @@ function settings() {
 const mute = document.getElementById('mute');
 function syncMute() {
   const { muted } = state.settings;
-  mute.textContent = muted ? '🔇 消音中' : '🔊 音あり';
+  mute.textContent = muted ? '音 オフ' : '音 オン';
   mute.setAttribute('aria-label', muted ? '効果音をオンにする' : '効果音を消す');
   setMuted(muted);
 }
