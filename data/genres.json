@@ -1,3 +1,1937 @@
 {
-  "genres": []
+  "genres": [
+    {
+      "id": "26e333ce-554a-46e3-ae30-2fd1fe759bec",
+      "name": "都道府県　形",
+      "hint": "",
+      "createdAt": "2026-12-18T03:18:09.996Z",
+      "updatedAt": "2026-12-18T03:20:11.629Z",
+      "items": [
+        {
+          "id": "5f87eb13-7951-4792-ba1c-852483dc1f7d",
+          "name": "東京都",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://as1.ftcdn.net/v2/jpg/05/78/49/50/1000_F_578495043_SvkDimFTNJQMRznAIkB70neSATsQDMp3.jpg",
+            "label": "A solid green silhouette depicts the distinct geographical shape of Tokyo Metropolis, including its mainland and the outlying islands to the southeast.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "d7fb8226-d80e-4025-9966-90c2fe49053f",
+          "name": "大阪府",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/545.png",
+            "label": "The map shows the outline of Osaka Prefecture (大阪府) in Japan, with its distinctive shape and surrounding islands clearly visible.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "129a3fba-542c-4e77-b8b7-60bb6228d7fb",
+          "name": "北海道",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://research.image.itmedia.co.jp/wp-content/uploads/2021/07/1625720044_4fa9f7adb606138a4b57c3e2e2d02c95.jpg",
+            "label": "The map shows the outline of北海道 (Hokkaido), Japan's northernmost main island, with its distinctive shape and several smaller islands surrounding it.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "f2eaaaa8-3130-42d9-89e2-2ac5ad0d16a1",
+          "name": "京都府",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/176/471/medium/cf8ae7de-29f0-4926-898f-26b507dcd628.png?1678599935",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Kyoto Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "dc6cd47b-fb28-4f89-b994-c32d6bb6ffe6",
+          "name": "沖縄県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/550.png",
+            "label": "A solid green silhouette depicts the distinct, elongated archipelago shape of Okinawa Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "7d57efd5-8b5e-444a-9c3a-130c7811bb3c",
+          "name": "神奈川県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://www.pref.kanagawa.jp/documents/83449/01_dl_map.jpg",
+            "label": "The map shows the outline of the prefectural borders in the Kanto region of Japan, with the most prominent feature being the large green area representing the entire prefecture of Kanagawa.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "95a8f4ca-67d8-4d42-9a56-7b9f447a5d30",
+          "name": "福岡県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/162/614/medium/577d4a65-489a-4aa3-86ff-8a2f2c10f315.png?1672318891",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Fukuoka Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "69303750-8a2e-4492-9cb6-df1c652a3d0c",
+          "name": "愛知県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/173/000/medium/fa7df195-b8d0-4834-b2ab-a07a935eb6a5.png?1677415310",
+            "label": "The map shows the outline of Aichi Prefecture in Japan, with its distinctive shape resembling a boot pointing to the left, set against a white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "c3a4c7fd-9805-4a23-8dac-2d88417fe814",
+          "name": "兵庫県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/162/578/medium/7fd3d536-d818-4716-b248-6d4fc0433fe7.png?1672317196",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Hyogo Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "a1f506e8-0109-4c1f-97b6-7020d6da273a",
+          "name": "千葉県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/07/4f7e214b-92dd-44a0-8401-c97e703c4241.png",
+            "label": "The map shows the distinctive shape of Chiba Prefecture, with its elongated island form and prominent bay, represented in green against a white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "e96751ad-69f7-42bc-bd32-1d476fcc902c",
+          "name": "埼玉県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/12/%E5%9F%BC%E7%8E%89%E7%9C%8C-2.png",
+            "label": "A solid green shape representing the geographical outline of Saitama Prefecture is displayed against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "1a9138dd-084b-4da4-afbf-da9a3e337e66",
+          "name": "広島県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/156/768/medium/d3f08bd6-a89c-4fb3-931d-e8c953001800.png?1670635094",
+            "label": "A solid green silhouette depicts the distinct geographical shape of Hiroshima Prefecture, including its mainland and the numerous islands along its southern coastline.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "4831b05d-a7e5-493d-bee2-e1fca3217bff",
+          "name": "宮城県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/153/747/medium/908d4528-9120-45ee-8346-1cd6b0782b93.png?1669636348",
+            "label": "The map shows the outline of宫城県, a prefecture in northern Japan, with its distinctive shape and surrounding islands clearly visible.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "cda251af-23cd-4432-8370-5bf1e9cabd6c",
+          "name": "静岡県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1630.png",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Shizuoka Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "82f5c0b9-5bad-4990-9673-75c7e95c93d5",
+          "name": "長野県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/182/051/medium/69502ffa-439d-42eb-a848-a64dbe313767.png?1681005671",
+            "label": "A solid green silhouette depicts the distinct, elongated shape of Nagano Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "8e4f1eeb-60b1-471a-a891-978bb9a8dc53",
+          "name": "石川県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1634.png",
+            "label": "The map shows the outline of Stone County, with its distinctive shape and several islands visible in the surrounding waters.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "5afa8063-4bea-4fd7-8c96-3e30c1b29d86",
+          "name": "新潟県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/180/453/medium/33acc24f-2ca2-4c2b-810c-e51e3092c576.png?1680389380",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Niigata Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "6dec2e8c-cc33-4464-b9ec-868defbdd1a5",
+          "name": "鹿児島県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1646.png?20161014",
+            "label": "The map shows the outline of Kyushu island in Japan, with several smaller islands surrounding it, including the Amami Islands and the Ryukyu Islands.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "bb5a6bd0-171d-40de-bdeb-30b576b84b21",
+          "name": "長崎県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://quiz.community.fmworld.net/nazonazo/nazo-img/%E5%A0%B4%E6%89%80%E3%83%BB%E9%95%B7%E5%B4%8E%E7%9C%8C%E3%83%BB%E7%9C%8C%E5%90%8D%E3%81%82%E3%82%8A.png",
+            "label": "A green silhouette map of Japan highlights the shape of Nagasaki Prefecture, with the characters “長崎” placed beside it.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "05aa42bc-6aee-480f-9530-24fed07945bd",
+          "name": "熊本県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/162/623/medium/a471185f-4264-4f30-a4f4-1f4f0f1821ac.png?1672360510",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Kumamoto Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "4f87d70b-fe4d-4fb7-beab-fc89fbd502e1",
+          "name": "岡山県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/549.png",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Okayama Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "4e59014f-2f9a-45ca-8baf-da21de65fefb",
+          "name": "奈良県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1622.png",
+            "label": "A solid green silhouette depicts the distinct geographical shape of Nara Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "94fbe1aa-85f6-4d06-8435-1ee62fb4ef78",
+          "name": "茨城県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/182/055/medium/5e9d9062-723d-4cd4-aac5-60df517702af.png?1681006004",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Ibaraki Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "1c23d8bb-d2ca-4b5b-9e2b-db5a613b46e0",
+          "name": "栃木県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/162/642/medium/7cca51a7-dcbe-4360-83e5-fb265c768d0d.png?1672361225",
+            "label": "A solid green shape representing the geographical outline of Tochigi Prefecture is displayed against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "e7f74435-0cff-4288-bf0e-66146a6317e1",
+          "name": "群馬県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2022/11/gunma.png",
+            "label": "The map shows the outline of群馬県 (Kanagawa Prefecture) in Japan, with its distinctive shape resembling a boot pointing to the left.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "7f283b0c-5189-4cf2-8650-ee2487a117ab",
+          "name": "三重県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1633.png",
+            "label": "The map shows the outline of the island of Honshu, Japan's largest main island, with its distinctive shape featuring a protruding southern section and a more compact northern part, surrounded by the ocean.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "2caf412b-fc32-46fa-a7cf-5518a9daa795",
+          "name": "岐阜県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1632.png",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Gifu Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "28f95955-9b5c-4dbf-866d-066d0dc4b2f3",
+          "name": "滋賀県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://japan-map.com/wp-content/uploads/shiga.png",
+            "label": "The map shows the distinct shape of Shiga Prefecture, with its large, irregularly shaped Lake Biwa occupying the central and northern part of the prefecture's outline.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "5b1ab061-d3b4-4b07-9fda-e07325f4dd94",
+          "name": "和歌山県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/07/54d56506-4472-487b-9d99-da4cebc85d44.jpg",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Wakayama Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "1d18580f-dff5-4d47-87cf-61deeb965a39",
+          "name": "香川県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1650.png",
+            "label": "The map displays the islands of the Seto Inland Sea, with the main island of Shikoku and the smaller islands of the Seto archipelago, including the largest island of Kyushu in the background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "afd40fbf-59ce-4dfd-9d6f-82d7e5ec447c",
+          "name": "愛媛県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1653.png",
+            "label": "A solid green silhouette depicts the distinct coastal shape of Ehime Prefecture, including its mainland and surrounding islands, set against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "5dccc1e3-770e-44f6-ae25-57a877a3d10e",
+          "name": "高知県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/09/a2ba0ed1-4393-44f0-9a60-5b717743ae77.jpg",
+            "label": "A solid green shape outlines the distinct geographical form of Kochi Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "35fe88a4-6aab-4f46-8bde-275c86a6b9cb",
+          "name": "徳島県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/204/215/medium/cc66e175-813c-46fb-a3ca-4d1f73d1b46f.png?1691030514",
+            "label": "The map shows the outline of the island of Shikoku, the fourth largest island of Japan, located in the Seto Inland Sea between Honshu and Kyushu.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "1f113ff3-ff73-4c4d-8b18-075b4d86715b",
+          "name": "山口県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/07/bce151e7-191e-42ae-88e9-cbe0d5ea39e5.png",
+            "label": "A solid green silhouette depicts the distinct, elongated coastal shape of Yamaguchi Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "f697d582-ad16-4829-87a4-4834a82d6c58",
+          "name": "鳥取県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1640.png",
+            "label": "The map shows the outline of the island of Shikoku, which is the fourth largest island of Japan, located in the Seto Inland Sea between Honshu and Kyushu.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "56be7bdd-cf3d-4454-9462-8cc21ab88597",
+          "name": "島根県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1641.png",
+            "label": "A green silhouette map of Shimane Prefecture is shown, featuring its mainland and outlying islands, with a light blue area highlighting Lake Shinji within its borders.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "b8203321-7a5f-479e-aeb7-ae3e5e11132b",
+          "name": "福島県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1654.png",
+            "label": "A green silhouette of the prefecture of Fukushima is shown, with a small light blue area marked within its borders.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "f8606288-a53c-46dd-8f37-6576d4bc7ce4",
+          "name": "山形県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/185/217/medium/eec136d2-182c-4b60-948b-5ea019ed4c4f.png?1682238214",
+            "label": "The map shows the outline of the prefectural border of Akita Prefecture in Japan, resembling a person's face with a prominent nose, open mouth, and chin.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "39f2d76c-80af-40b5-b421-c0c2af3411cc",
+          "name": "秋田県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/07/6c213903-3b73-4641-94b3-b610e7103c33.jpg",
+            "label": "A solid green shape with a black outline depicts the distinct geographical form of Akita Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "e39d759f-1259-4793-b408-5961c932d4ba",
+          "name": "岩手県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1657.png",
+            "label": "A solid green silhouette depicts the distinct geographical outline of Iwate Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "40496a8f-fa7a-4278-a958-fdbe42ba3671",
+          "name": "青森県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1658.png",
+            "label": "The map displays the outline of the prefectural borders of Aomori Prefecture in Japan, with the main island prominently featured and several smaller islands visible nearby.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "2c9517ef-f316-40b6-b932-865e92268f68",
+          "name": "富山県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/cp/wp-content/uploads/2023/07/8924085a-eab2-4573-9e35-18825e97b8ee.jpg",
+            "label": "A solid green shape with a black outline depicts the geographical form of Toyama Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "989f54cd-7ed0-4262-bb3b-56e287de65f3",
+          "name": "福井県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/162/547/medium/5e72fd50-03eb-4d2d-a2a7-cefe1e02d54e.png?1672310884",
+            "label": "The map shows the outline of the prefecture of Fukui, Japan, with its capital city of Fukui marked, surrounded by other prefectures including Ishikawa, Stone, and Toyama.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "67b40474-bef0-4567-84b4-e3db59b1dd49",
+          "name": "山梨県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/189/703/medium/93c54914-9bf2-43bc-a02d-117c6dbd9000.png?1684667462",
+            "label": "山梨県の地図を示す緑色の形状です。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "0d7f0ad7-cfea-4bce-8247-ae020a087965",
+          "name": "大分県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://sotokoto-online.jp/oldimgs/item_images/images/000/179/077/medium/66d01198-4fff-4c39-8dfd-42e7d40a41bd.png?1679827796",
+            "label": "The map shows the outline of the largest prefecture in Japan, Kyushu, with its distinctive shape resembling a boot or a stylized dog, featuring a prominent peninsula and surrounding islands.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "6d4a0fab-18f3-4de1-9ec8-22ea57edf24d",
+          "name": "宮崎県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://illustimage.com/photo/1647.png",
+            "label": "A solid green silhouette depicts the distinct, elongated shape of Miyazaki Prefecture against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "d1dbebbc-a630-4087-ace5-987233b9634b",
+          "name": "佐賀県",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://fumakilla.jp/foryourlife/foryourlife_files/2021/07/%E7%94%BB%E5%83%8F2-1.png",
+            "label": "The map shows the outline of佐賀県 ( Saga Prefecture ) in Japan, with its distinctive shape resembling a boot connected to a larger landmass, surrounded by smaller islands.",
+            "source": "tavily"
+          }
+        }
+      ]
+    },
+    {
+      "id": "8e0ee921-7126-418d-93a0-d5340434e99b",
+      "name": "ちいかわ",
+      "hint": "登場キャラクター",
+      "createdAt": "2026-12-18T03:05:23.857Z",
+      "updatedAt": "2026-12-18T03:16:36.225Z",
+      "items": [
+        {
+          "id": "c00cc65a-c9c8-48c9-8e3e-7397e61866ed",
+          "name": "ちいかわ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/01chiikawa.png?v=1766471514&width=175",
+            "label": "The chika wa character is depicted as a cute cartoon bear with a round head, small ears, and a friendly expression.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "2fa8ad76-d6bf-4033-be25-24e9db4faab1",
+          "name": "ハチワレ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://res.cloudinary.com/voce/image/fetch/w_800,c_limit,f_auto,q_auto:eco/https://wp.i-voce.jp/wp-content/uploads/2023/04/VO-2306-032-033-6.jpg",
+            "label": "The character Hachiware from Chiikawa stands with a gentle smile, its white, rounded body topped with a distinctive blue, V-shaped marking on its head and rosy cheeks.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "f5c9363a-3f9e-49b4-9488-4634ed95e008",
+          "name": "うさぎ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/03usagi.png?v=1766471469&width=175",
+            "label": "A cute cartoon rabbit with pink ears and black eyebrows is depicted against a white background, likely representing the character Chika from the \"usagi\" (rabbit) category.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "e541709e-cf35-4e96-9b35-e499fff8bb92",
+          "name": "モモンガ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://s.animeanime.jp/imgs/p/X2bKTbbkhKNuuQZDts1HWTagH66grq_oqaqr/522913.jpg",
+            "label": "The chikawa anime features three characters in a room with white walls and black doors, including the main character monoga, who has a white body, blue tail, and blue inner ears, standing in front of two smaller characters.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "7372a798-1823-4029-ae0b-f87f9147d7ca",
+          "name": "くりまんじゅう",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://gbaike-image.cdn.bcebos.com/b58f8c5494eef01f3a2957e6e2a78e25bc315c60d7c5/b58f8c5494eef01f3a2957e6e2a78e25bc315c60d7c5_url?x-bce-process=image/format,f_auto/resize,m_lfit,w_400,limit_1",
+            "label": "A chikawa character, Kuri Manju, stands on a green cloud-like platform with a brown hat, smiling and looking directly at the viewer.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "e63e713e-2e3d-44c8-a84a-a8d9b1d35062",
+          "name": "ラッコ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://kai-you.net/img_words/846411/740f9cd92584ac669775e265462270c6.jpg",
+            "label": "チカワ appears as a cute cartoon raccoon character holding an ice cream cone, set against a backdrop of trees and a blue sky with clouds.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "0d547917-447b-4b7b-af2f-33c6e5acd789",
+          "name": "シーサー",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://game.watch.impress.co.jp/img/gmw/list/1551/790/001.jpg",
+            "label": "ちいかわの登場キャラクター、シーサーが、丸い体とオレンジ色の鬣をもって、少し驚いた表情でこちらを見つめている。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "90de8744-b476-4218-a6f9-24e50dad5b38",
+          "name": "古本屋",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/08furuhonya.png?v=1766471345",
+            "label": "ちいかわが古本屋のキャップをかぶりながら微笑んでいる可愛らしいイラストです。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "af524dee-9533-4188-a486-58a91b0b4079",
+          "name": "鎧さん",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://neoapo.com/images/character/43917/5ba30d39cc822ff2caec21ffd3a6f4ed.webp",
+            "label": "ちいかわ 登場キャラクター 労働の鎧さん is a cartoon depiction of a knight-like figure wearing a full-body suit of armor with a helmet that has narrow slits for eyes and a mouthpiece showing clenched teeth.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "5912d554-56c0-4618-86a9-cb20d0ebc6fa",
+          "name": "あのこ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/09anoko.png?v=1766471317",
+            "label": "ちいかわの登場キャラクター「あのこ」が、丸い目と小さな口で愛らしい表情を浮かべている。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "0f5db193-f6f0-4113-9052-254c3d4899a4",
+          "name": "でかつよ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/10dekatsuyo.png?v=1766471286",
+            "label": "The character でかつよ from ちいかわ is depicted with a wide, toothy grin, round eyes with pink inner details, and two small, striped horns on its head, all set against a bright yellow, sunburst-like background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "a41b642b-7f8b-4844-9e42-d79351df160b",
+          "name": "オデ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/11ode.png?v=1766471207",
+            "label": "登場キャラクターちikawa is depicted as a simple cartoon figure with a single eye and a bone-shaped mouth, set against a plain background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "f0339b2a-a2ed-4cc8-a870-ed5f3ca042db",
+          "name": "カブトムシ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/14kabutomusi.png?v=1766471127",
+            "label": "ちいかわの登場キャラクター、カブトムシが、丸い白い顔にピンクのほっぺと小さな黒い目、そして頭の上に茶色い角をつけて、愛らしい表情でこちらを見つめている。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "6d7a825d-54dd-4a4a-82f8-4deb0b796c5c",
+          "name": "キメラ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://pbs.twimg.com/media/FXqae9nUsAoya6W?format=jpg&name=large",
+            "label": "ちいかわ 登場キャラクター キメラ",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "a6a15034-6478-42a9-a092-811b7baeb1a9",
+          "name": "ゴブリン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/15goburin.png?v=1766470815",
+            "label": "A cute, light green goblin character from Chiikawa with large round eyes, pink blush marks on its cheeks, and small pointed ears.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "2308f420-807c-4870-a3c5-de0e3e8f4988",
+          "name": "星",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://chiikawamarket.jp/cdn/shop/collections/16hoshi.png?v=1766470785",
+            "label": "A bright yellow, five-pointed star with a simple, cute face, representing the character 流れ星 from ちいかわ, is drawn with a thick black outline against a plain white background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "3451a15a-35b1-4472-bc80-45343f051b55",
+          "name": "むちゃうマン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://statics.tver.jp/images/content/thumbnail/episode/large/epbgghu4gw.jpg?v=14",
+            "label": "登場キャラクターむちゃうマン appears to be a cartoon character with a cup for a head, pointing directly at the viewer against a yellow background.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "bfd732d2-e898-4bf8-933f-19f695b76ef7",
+          "name": "マンボウ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://pbs.twimg.com/media/FiFB384UcAAR8uC?format=jpg&name=large",
+            "label": "Chiikawa and Usagi are joyfully riding on the back of a large, gentle-looking sunfish against a bright blue sky with fluffy white clouds.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "4cc1dbad-c25b-44af-98fd-65f4aa6a4f94",
+          "name": "島二郎",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://img2.animatetimes.com/2026/06/9ea0ceedc9c1635fac153ca318bac2ed6a1d7eaed67617_82672678_b606452ab163785dbc401ba935bcd96846b38388.jpg",
+            "label": "ちいかわと島二郎が楽しそうに食事をしているほのぼのとしたイラストです。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "ca9160a1-d999-4c7f-b918-e9a5b35fc4b4",
+          "name": "セイレーン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://contents.oricon.co.jp/upimg/news/2473000/2472653/20260807_114453_p_o_53499841.jpg",
+            "label": "ちいかわの登場キャラクター、セイレーンが夜空の下で赤い目を輝かせ、口を開けて歓喜の表情を浮かべている。",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "f4ce393a-b84d-471f-be9b-eb1e34975474",
+          "name": "一葉",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://dic.pixiv.net/ogp?article_id=11593668&mdate=1790527375",
+            "label": "ちいかわ 登場キャラクター 一葉",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "109d110e-d510-4395-b26f-a36a7033ef0e",
+          "name": "二葉",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://dic.pixiv.net/ogp?article_id=11593671&mdate=1790527398",
+            "label": "ちいかわ 登場キャラクター 二葉",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "6ffdcd10-b2c4-40c2-af47-c5fe5a9bd800",
+          "name": "魔女",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://uzurea.net/cwp/wp-content/uploads/2022/11/majo_01.png",
+            "label": "ちいかわ 登場キャラクター 魔女",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "5157ce7d-a6f1-4f38-adaa-1ba8a4211a47",
+          "name": "デビル",
+          "review": false,
+          "candidates": [],
+          "image": null
+        },
+        {
+          "id": "d4137d7b-4424-4103-b02e-c641c77a1dad",
+          "name": "ギチギチ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://item-shopping.c.yimg.jp/i/n/rinsmile_b3707",
+            "label": "The plush toy of the character Gichigichi from Chiikawa features a round white head with a surprised expression, a light green segmented body, and black stick-like limbs and antennae with white tips.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "daadc109-57e3-4090-8742-58e7e324fff9",
+          "name": "アリジゴク",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://heart-ltd.jp/wp-content/uploads/2023/11/24340.jpg",
+            "label": "The chika-wa character Aria Go is depicted on a circular pin or button, surrounded by other characters and speech bubbles in what appears to be Japanese text.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "12ac5153-3a85-4120-a2c8-73a715ffc916",
+          "name": "スフィンクス",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://pbs.twimg.com/media/FcMgVGXakAMBAIH?format=jpg&name=large",
+            "label": "The chika wa series character Sphinx is depicted lying down, surrounded by four other characters, with speech bubbles containing Japanese text.",
+            "source": "tavily"
+          }
+        },
+        {
+          "id": "6d001c36-6d8c-433d-8a91-0ae3af193134",
+          "name": "ゾウ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://pbs.twimg.com/profile_images/1683018367740055552/i95Si1vR_400x400.jpg",
+            "label": "A cartoon character resembling a bear with a long snout and open mouth is shown, likely representing the zebra character from the Chika wa! series.",
+            "source": "tavily"
+          }
+        }
+      ]
+    },
+    {
+      "id": "9e2e8e97-2164-421f-9e89-ec1ac8fa8330",
+      "name": "国旗",
+      "hint": "画像",
+      "createdAt": "2026-12-18T02:44:30.520Z",
+      "updatedAt": "2026-12-18T02:55:48.376Z",
+      "items": [
+        {
+          "id": "74d9297a-2b36-4b79-8bd1-3e5555ae89ae",
+          "name": "日本",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Flag_of_Japan.svg/960px-Flag_of_Japan.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "日本 — 東アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "726b610b-797d-4436-ba38-725eca9b038c",
+          "name": "アメリカ合衆国",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Flag_of_the_United_States_%28DDD-F-416E_specifications%29.svg/960px-Flag_of_the_United_States_%28DDD-F-416E_specifications%29.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "アメリカ合衆国 — 北アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "43bf0866-06ca-4fce-86ee-64fbf1290076",
+          "name": "イギリス",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Flag_of_the_United_Kingdom_%283-5%29.svg/960px-Flag_of_the_United_Kingdom_%283-5%29.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "イギリス — 西ヨーロッパの王国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "0ea22963-8a3d-4719-8715-b8bb749596e0",
+          "name": "フランス",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Flag_of_France.svg/960px-Flag_of_France.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "フランス — 西ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "4add8d67-fe36-4a73-8795-8647bbfbdd92",
+          "name": "ドイツ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Flag_of_Germany.svg/960px-Flag_of_Germany.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ドイツ — ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "b54446c1-bd79-4581-86ad-b640d78f28a9",
+          "name": "イタリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Flag_of_Italy.svg/960px-Flag_of_Italy.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "イタリア — 南ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "d3e815a0-119f-4d7e-92b7-296ad939defe",
+          "name": "カナダ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Flag_of_Canada_%28Pantone%29.svg/960px-Flag_of_Canada_%28Pantone%29.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "カナダ — 北アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "1a7c7fc7-d187-4ca9-8763-f4f3b6aaf5da",
+          "name": "中国",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Flag_of_the_People%27s_Republic_of_China.svg/960px-Flag_of_the_People%27s_Republic_of_China.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "中華人民共和国主席 — 中華人民共和国の国家代表",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "8c2c6958-7301-4e70-a3ac-f33eb433429f",
+          "name": "韓国",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Flag_of_South_Korea.svg/960px-Flag_of_South_Korea.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "大韓民国の国旗 — 韓国の国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "882161d8-8a06-4745-91ee-3ad12019d192",
+          "name": "ブラジル",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Flag_of_Brazil.svg/960px-Flag_of_Brazil.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ブラジル — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "1a480cc7-319a-45bb-8bd9-7b7dadbd9090",
+          "name": "オーストラリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Flag_of_Australia.svg/960px-Flag_of_Australia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "オーストラリア — オセアニアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "5405a556-9652-4185-a9e8-3e3805503067",
+          "name": "スペイン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Flag_of_Spain.svg/960px-Flag_of_Spain.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "スペイン海軍 — スペインの海軍",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "52ecd643-f30f-45b2-b232-59942e84ae81",
+          "name": "ロシア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Flag_of_Russia.svg/960px-Flag_of_Russia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ロシア帝国 — かつて存在したヨーロッパとアジアに渡る帝国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "d8b39460-ce36-40c2-b7a6-aee52be376b3",
+          "name": "スイス",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Flag_of_Switzerland.svg/960px-Flag_of_Switzerland.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "スイス — 西ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "188fc0f9-f14d-485f-ae62-38b45282ae85",
+          "name": "インド",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyub2pkxBwc1vSfHqg1ivv1uw1PSl0-Jif8vHcsp5d0A&s=10",
+            "label": "URL指定",
+            "source": "url"
+          }
+        },
+        {
+          "id": "62adc60d-aabe-4b59-9e68-cbedc0d3f4c6",
+          "name": "オランダ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Flag_of_the_Netherlands.svg/960px-Flag_of_the_Netherlands.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "オランダ — 西ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "a1d74418-2438-437d-a801-b46f986a2a2b",
+          "name": "スウェーデン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Flag_of_Sweden.svg/960px-Flag_of_Sweden.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "スウェーデン — 北ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "a5fd7a6e-85ec-4641-b0de-26231ce01006",
+          "name": "メキシコ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Flag_of_Mexico.svg/960px-Flag_of_Mexico.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "メキシコの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "025325b6-da78-403d-8a3d-5888e28395f5",
+          "name": "アルゼンチン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Flag_of_Argentina.svg/960px-Flag_of_Argentina.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "アルゼンチン — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "dbbcc750-b5ed-4d06-bdde-c24afcb89ce5",
+          "name": "ポルトガル",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Flag_of_Portugal_%28official%29.svg/960px-Flag_of_Portugal_%28official%29.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ポルトガル — 南ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "ab1de53f-61cd-41bc-a93a-0a7021813b32",
+          "name": "ギリシャ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Flag_of_Greece.svg/960px-Flag_of_Greece.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ギリシャ — 南ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "9b529769-6ef3-499c-bdc3-c63d7408dad3",
+          "name": "タイ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Flag_of_Thailand.svg/960px-Flag_of_Thailand.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "タイ王国 — 東南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "1f0cbc89-888a-4692-b458-0e2b5e9f87bc",
+          "name": "ベトナム",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/960px-Flag_of_Vietnam.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ベトナムの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "0d7747bd-ea71-4e9d-8529-75f6badee222",
+          "name": "インドネシア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Flag_of_Indonesia.svg/960px-Flag_of_Indonesia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "インドネシア — 東南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "86957900-a551-4d9f-907e-a29f2048a3e7",
+          "name": "マレーシア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Flag_of_Malaysia.svg/960px-Flag_of_Malaysia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "マレーシア — 東南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "5354f992-f11b-4d54-9d6b-ade3f4559905",
+          "name": "シンガポール",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Flag_of_Singapore.svg/960px-Flag_of_Singapore.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "シンガポール — 東南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "c8062f92-ee0b-4e77-842c-ec9e95ddcc95",
+          "name": "フィリピン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Flag_of_the_Philippines.svg/960px-Flag_of_the_Philippines.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "フィリピン — 東南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "34c27fb9-9086-4f81-aa08-32e3181026df",
+          "name": "ニュージーランド",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Flag_of_New_Zealand.svg/960px-Flag_of_New_Zealand.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ニュージーランド — オセアニアの島国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "ec35e9bf-bc7a-469c-9753-caaeab2eac7e",
+          "name": "トルコ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Flag_of_Turkey.svg/960px-Flag_of_Turkey.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "トルコ — 南ヨーロッパと西アジアに跨がる国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "5aa475a8-447c-48b5-85ce-8cd2ee0b3949",
+          "name": "エジプト",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Flag_of_Egypt.svg/960px-Flag_of_Egypt.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "エジプト — 北アフリカと西アジアに跨がる国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "5797288a-8425-4713-9b74-6eda28d71219",
+          "name": "南アフリカ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Flag_of_South_Africa.svg/960px-Flag_of_South_Africa.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "南アフリカ共和国 — アフリカ南部の国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "c11cbecf-1d43-4cb5-94e3-0ad19612906d",
+          "name": "ウクライナ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Ukraine.svg/960px-Flag_of_Ukraine.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ウクライナ — 東ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "de5484d9-514d-4870-8846-422d69cb581b",
+          "name": "ポーランド",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Flag_of_Poland_%281928%E2%80%931980%29.svg/960px-Flag_of_Poland_%281928%E2%80%931980%29.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ポーランド第二共和国 — 1918年から1939年までの間、現在のポーランド共和国（第三共和国）を中心とする地域に存在した国家",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "bdbe18bd-8bef-426e-ac8a-abf9e0092b41",
+          "name": "ノルウェー",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Flag_of_Norway.svg/960px-Flag_of_Norway.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ノルウェーの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "103946f4-c304-4fe4-a404-acf7c61e623b",
+          "name": "フィンランド",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Flag_of_Finland.svg/960px-Flag_of_Finland.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "フィンランド — 北ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "7f2ab4d8-53a9-4c95-a2bc-3b000312ade6",
+          "name": "デンマーク",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Flag_of_Denmark.svg/960px-Flag_of_Denmark.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "デンマーク — 北ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "71786f00-40f2-4f3f-a97d-4cdeff148fbc",
+          "name": "ベルギー",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Flag_of_Belgium.svg/960px-Flag_of_Belgium.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ベルギー — 西ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "6f2b302c-c224-40c3-90ea-ef73f3514d4f",
+          "name": "オーストリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Flag_of_Austria.svg/960px-Flag_of_Austria.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "オーストリア — 西ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "c6e24d34-814b-44db-aee3-d9b10e2fe1e4",
+          "name": "アイルランド",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Flag_of_Ireland.svg/960px-Flag_of_Ireland.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "アイルランドの国旗 — 憲法第7条で定められたアイルランドの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "01078c9f-1cbc-4443-9533-a3c345e09434",
+          "name": "チェコ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Czech_Republic.svg/960px-Flag_of_the_Czech_Republic.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "チェコ — 東ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "fc81c4de-6c9b-4f55-a4d4-f2501538b927",
+          "name": "ハンガリー",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Flag_of_Hungary.svg/960px-Flag_of_Hungary.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ハンガリー — 東ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "07dd3d17-9639-468e-9b25-665e38954bc4",
+          "name": "クロアチア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Flag_of_Croatia.svg/960px-Flag_of_Croatia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "クロアチアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "059a27cd-778c-4419-a0a5-3feb4b1b11c4",
+          "name": "イスラエル",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Flag_of_Israel.svg/960px-Flag_of_Israel.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "イスラエル — 西アジアにある共和制国家",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "665ed752-48b9-47b2-9d26-d0e4f4bee512",
+          "name": "サウジアラビア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Flag_of_Saudi_Arabia.svg/960px-Flag_of_Saudi_Arabia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "サウジアラビア — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "209dcce9-7390-4f86-a3fb-30d04f75aebb",
+          "name": "アラブ首長国連邦",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_United_Arab_Emirates.svg/960px-Flag_of_the_United_Arab_Emirates.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "アラブ首長国連邦 — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "d576eff6-77c6-4dda-af2d-618ef859c888",
+          "name": "イラン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Flag_of_Iran.svg/960px-Flag_of_Iran.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "イランの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "afb575b5-09ac-46b8-b0bf-4136c111013d",
+          "name": "イラク",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Flag_of_Iraq.svg/960px-Flag_of_Iraq.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "イラク — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "c8ed2883-4273-47fa-9fc2-c1e33afe1504",
+          "name": "パキスタン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Flag_of_Pakistan.svg/960px-Flag_of_Pakistan.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "パキスタン — 南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "3e04eaae-f89a-4533-960d-d90f0508acd9",
+          "name": "バングラデシュ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Flag_of_Bangladesh.svg/960px-Flag_of_Bangladesh.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "バングラデシュ — 南アジアにある共和制国家",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "db323f63-9dee-42e7-ac08-3ce3e86be055",
+          "name": "スリランカ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Flag_of_Sri_Lanka.svg/960px-Flag_of_Sri_Lanka.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "スリランカの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "66fd199f-d4d4-4cfb-9795-be7318ab8aa3",
+          "name": "ネパール",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Flag_of_Nepal.svg/960px-Flag_of_Nepal.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ネパールの国旗 — ネパールの国旗。世界で唯一の四角形でない国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "b081564d-784f-4f4b-9e83-6ebc0fa96bd3",
+          "name": "モンゴル",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Flag_of_Mongolia.svg/960px-Flag_of_Mongolia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "モンゴル国 — 東アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "dea0c16b-6304-43dc-89a9-269b99a1c521",
+          "name": "北朝鮮",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/National_Flag_of_the_DPRK.svg/960px-National_Flag_of_the_DPRK.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "朝鮮民主主義人民共和国 — 東アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "19a619a0-83ff-4e8f-b02a-91f47ff3146f",
+          "name": "キューバ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Flag_of_Cuba.svg/960px-Flag_of_Cuba.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "キューバ — カリブ海の島国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "6c72077a-bcf0-4433-8021-f59aeba087e1",
+          "name": "ジャマイカ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Flag_of_Jamaica.svg/960px-Flag_of_Jamaica.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ジャマイカ — カリブ海の島国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "8e7b62d9-0f5f-410d-953d-d178814f0840",
+          "name": "チリ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Flag_of_Chile.svg/960px-Flag_of_Chile.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "チリ — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "7ce17fd3-6e9b-4fce-933c-80d7e37001fd",
+          "name": "コロンビア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Colombia.svg/960px-Flag_of_Colombia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "コロンビアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "80a40bb4-ea1c-4617-818e-895f1b861782",
+          "name": "ペルー",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Flag_of_Peru.svg/960px-Flag_of_Peru.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ペルー — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "baed57d5-9156-4a53-8450-3b1f6710f4fa",
+          "name": "ウルグアイ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Flag_of_Uruguay.svg/960px-Flag_of_Uruguay.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ウルグアイ — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "e59ad296-5b7c-4118-8f1a-4670002c69f6",
+          "name": "ナイジェリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Flag_of_Nigeria.svg/960px-Flag_of_Nigeria.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ナイジェリア — アフリカ西部の国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "a0834fa1-2318-444a-888c-97a906fd0d00",
+          "name": "ケニア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Flag_of_Kenya.svg/960px-Flag_of_Kenya.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ケニア — アフリカ東部の国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "2865fc59-b78c-49fa-a17b-1c0b863be3a1",
+          "name": "モロッコ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Flag_of_Morocco.svg/960px-Flag_of_Morocco.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "モロッコ — アフリカ北西部にある立憲君主制国家",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "6049f43a-09f6-46ad-b75b-8c7e97a795eb",
+          "name": "ガーナ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Flag_of_Ghana.svg/960px-Flag_of_Ghana.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ガーナ — アフリカ西部にある共和制国家",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "b558a2fc-bf84-43b9-87ea-670e446f137e",
+          "name": "エチオピア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Flag_of_Ethiopia.svg/960px-Flag_of_Ethiopia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "エチオピアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "48091384-d8ae-49c4-98c9-11e3940335f3",
+          "name": "セネガル",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Flag_of_Senegal.svg/960px-Flag_of_Senegal.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "セネガル — アフリカ西部の国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "fa151cc1-3485-4fc1-9200-f9a6466e9aaa",
+          "name": "カメルーン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Flag_of_Cameroon.svg/960px-Flag_of_Cameroon.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "カメルーン — アフリカ西部の国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "918b631b-8bef-417b-9748-07c7256e1d9f",
+          "name": "アルジェリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Flag_of_Algeria.svg/960px-Flag_of_Algeria.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "アルジェリア — アフリカ北部の国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "b23245ae-52ea-4569-b2c8-bcbde3e93b80",
+          "name": "チュニジア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Flag_of_Tunisia.svg/960px-Flag_of_Tunisia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "チュニジア — 北アフリカにある共和制国家",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "191329bc-2796-423b-a265-89f42540727b",
+          "name": "アイスランド",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Flag_of_Iceland.svg/960px-Flag_of_Iceland.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "アイスランドの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "f34cc5bf-3df0-409c-b1c6-6d1454680930",
+          "name": "ルーマニア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Flag_of_Romania.svg/960px-Flag_of_Romania.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ルーマニア — 東ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "ca377100-e094-4a37-a8a1-2afba0f89837",
+          "name": "ブルガリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Flag_of_Bulgaria.svg/960px-Flag_of_Bulgaria.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ブルガリアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "ddfeb9a0-8f15-41d4-8016-57b586425cab",
+          "name": "セルビア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Flag_of_Serbia.svg/960px-Flag_of_Serbia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "セルビアの国旗 — セルビアの国旗について",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "10216b7c-8ed5-40dd-8518-1f7e57ad99d9",
+          "name": "スロバキア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Flag_of_Slovakia.svg/960px-Flag_of_Slovakia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "スロバキアの国旗 — スロバキア共和国を象徴する旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "adaac7e2-7a53-4954-ab10-3e1ab055dfe8",
+          "name": "スロベニア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Flag_of_Slovenia.svg/960px-Flag_of_Slovenia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "スロベニアの国旗 — スロベニアの国旗について",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "d5b00906-ca67-4b4c-aa30-0b3789e1c027",
+          "name": "エストニア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Flag_of_Estonia.svg/960px-Flag_of_Estonia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "エストニアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "9df2c571-3a0e-4770-a0f9-d14995365f3b",
+          "name": "ラトビア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Flag_of_Latvia.svg/960px-Flag_of_Latvia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ラトビア — 北ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "efa1145a-0509-4676-93a6-1a9a105c68b4",
+          "name": "リトアニア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Flag_of_Lithuania.svg/960px-Flag_of_Lithuania.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "リトアニア — 北ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "4a50c62d-a9b7-47b9-94fd-2bfacca21962",
+          "name": "ルクセンブルク",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Flag_of_Luxembourg.svg/960px-Flag_of_Luxembourg.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ルクセンブルク — 西ヨーロッパの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "4defcf4a-3f24-4f71-aa75-70179a86a846",
+          "name": "マルタ",
+          "review": false,
+          "candidates": [],
+          "image": null
+        },
+        {
+          "id": "94a9e931-eb49-4fb5-8574-f59551c860a5",
+          "name": "キプロス",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Flag_of_Cyprus.svg/960px-Flag_of_Cyprus.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "キプロスの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "056475e1-2bde-4350-9498-c7a18f6a0129",
+          "name": "ジョージア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Flag_of_Georgia.svg/960px-Flag_of_Georgia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ジョージアの国旗 — 南コーカサスにあるジョージアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "8c7d216a-5a88-4cb3-902b-936643a79a6d",
+          "name": "カザフスタン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Flag_of_Kazakhstan.svg/960px-Flag_of_Kazakhstan.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "カザフスタン — 中央アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "3029f61b-8843-411a-b7fa-ecc03a397a44",
+          "name": "ウズベキスタン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Flag_of_Uzbekistan.svg/960px-Flag_of_Uzbekistan.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ウズベキスタン — 中央アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "06b4fd50-5fa0-47d2-90fb-ec5d0fb43557",
+          "name": "カタール",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Flag_of_Qatar.svg/960px-Flag_of_Qatar.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "カタールの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "e257ee0f-0092-4972-a339-2440bb06bacd",
+          "name": "クウェート",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Flag_of_Kuwait.svg/960px-Flag_of_Kuwait.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "クウェート — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "a5520b3a-96a0-4f8c-a41c-765b0b55d563",
+          "name": "ヨルダン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Flag_of_Jordan.svg/960px-Flag_of_Jordan.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ヨルダン — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "e732e991-0442-411d-abdd-eeddab234624",
+          "name": "レバノン",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Flag_of_Lebanon.svg/960px-Flag_of_Lebanon.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "レバノン — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "9ae29137-a048-4b5f-ab38-7394d78659eb",
+          "name": "シリア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Flag_of_Syria_%282025-%29.svg/960px-Flag_of_Syria_%282025-%29.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "シリア — 西アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "3a792450-28a7-4d78-9c06-5f6b079729f8",
+          "name": "ミャンマー",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Flag_of_Myanmar.svg/960px-Flag_of_Myanmar.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ミャンマー — 東南アジアの国、旧ビルマ",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "e029dd5c-d52c-42cf-9e3a-0945dc0534d9",
+          "name": "カンボジア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Flag_of_Cambodia.svg/960px-Flag_of_Cambodia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "カンボジアの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "80c31536-a97b-41cf-a63c-87540a8e05e2",
+          "name": "ラオス",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Flag_of_Laos.svg/960px-Flag_of_Laos.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ラオス — 東南アジアの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "547e4488-c52a-4eb9-a791-096f70ceab49",
+          "name": "ブルネイ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Flag_of_Brunei.svg/960px-Flag_of_Brunei.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ブルネイの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "f13c1630-5afb-4dbc-96f1-a40b53311a98",
+          "name": "パラグアイ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Flag_of_Paraguay.svg/960px-Flag_of_Paraguay.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "パラグアイ — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "d431ec8c-c3f3-4045-a891-3fc8db95d026",
+          "name": "ボリビア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Flag_of_Bolivia.svg/960px-Flag_of_Bolivia.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ボリビア — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "760a1989-bab1-48af-a903-7a198831ac82",
+          "name": "エクアドル",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bandera_de_Ecuador.svg/960px-Bandera_de_Ecuador.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "エクアドルの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "c599ec19-89ac-42ff-9832-7a27f5dbf6ca",
+          "name": "ベネズエラ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Flag_of_Venezuela.svg/960px-Flag_of_Venezuela.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "ベネズエラ — 南アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "d147a6a4-e497-4125-929f-9d5ad10854e3",
+          "name": "パナマ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Flag_of_Panama.svg/960px-Flag_of_Panama.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "パナマ — 中央アメリカの国",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "cbd3cdb2-39ab-4a2b-bb21-a3a6ab466683",
+          "name": "コスタリカ",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Flag_of_Costa_Rica.svg/960px-Flag_of_Costa_Rica.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "コスタリカの国旗",
+            "source": "wikipedia"
+          }
+        },
+        {
+          "id": "878ebb42-ed98-492b-8399-77b2c40dc7e3",
+          "name": "パプアニューギニア",
+          "review": false,
+          "candidates": [],
+          "image": {
+            "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Flag_of_Papua_New_Guinea.svg/960px-Flag_of_Papua_New_Guinea.svg.png?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+            "label": "パプアニューギニア — オセアニアの国",
+            "source": "wikipedia"
+          }
+        }
+      ]
+    }
+  ]
 }
