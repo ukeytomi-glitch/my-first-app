@@ -79,7 +79,7 @@
         "$item": {
           "$field": {
             ".write": "auth != null && root.child('users').child(auth.uid).exists() && newData.exists() && newData.parent().parent().parent().parent().child('index').child($genre).child('updatedAt').val() !== root.child('index').child($genre).child('updatedAt').val()",
-            ".validate": "$field.matches(/^(image|name|level)$/) && newData.hasChildren(['uid', 'at'])",
+            ".validate": "$field.matches(/^(image|name|text|level)$/) && newData.hasChildren(['uid', 'at'])",
             "uid": {
               ".validate": "newData.val() === auth.uid"
             },

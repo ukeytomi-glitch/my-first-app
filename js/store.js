@@ -1,5 +1,6 @@
 // 永続化（IndexedDB）。起動時に全件をメモリへ読み、変更は1件ずつ書き込む。
 import { normalizeName } from './images.js';
+import { itemKey, typeOf } from './quiz.js';
 import { MODES } from './round.js';
 
 const TABLES = ['genres', 'plays', 'genreLog', 'kv'];
@@ -113,11 +114,12 @@ export function touchGenre(genre, ...items) {
   markPending(genre.id);
 }
 
-/** お題を変更し、実際に変わった項目（画像・名前・難易度）だけ、誰が変えたかを記録する。 */
+/** お題を変更し、実際に変わった項目（画像・名前・問題文・難易度）だけ、誰が変えたかを記録する。 */
 export function editItem(genre, item, patch) {
-  const before = { name: item.name, level: levelOf(item), image: item.image?.url };
+  const snapshot = () => ({ name: item.name, text: item.text, level: levelOf(item), image: item.image?.url });
+  const before = snapshot();
   Object.assign(item, patch);
-  const after = { name: item.name, level: levelOf(item), image: item.image?.url };
+  const after = snapshot();
   markEdits(genre.id, item.id, Object.keys(after).filter((k) => before[k] !== after[k]));
   touchGenre(genre, item);
 }
@@ -244,24 +246,29 @@ export function undoDelete(id) {
   clearPending(id);
 }
 
-export function parseItems(text) {
-  const seen = new Set();
-  return text.split(/\r?\n/).map((s) => s.trim()).filter((s) => {
-    const key = s.normalize('NFKC').toLowerCase();
-    return s && !seen.has(key) && seen.add(key);
-  });
-}
-
-export function saveGenre({ id, name, hint, itemNames }) {
+/** entries: quiz.js の parseEntries が返すお題。種類（type）は作るときにだけ決められる。 */
+export function saveGenre({ id, name, hint, type = 'image', entries }) {
   const existing = id && state.genres.get(id);
-  const genre = existing || { id: newId(), createdAt: new Date().toISOString(), items: [] };
-  const old = new Map(genre.items.map((i) => [i.name, i]));
+  const genre = existing || { id: newId(), createdAt: new Date().toISOString(), items: [], ...(type !== 'image' && { type }) };
+  const kind = typeOf(genre);
+  const old = new Map(genre.items.map((i) => [itemKey(kind, i), i]));
   genre.name = name;
   genre.hint = hint;
-  genre.items = itemNames.map((n) => old.get(n) ?? { id: newId(), name: n, image: null, review: false, candidates: [], level: 'normal', updatedAt: stampAfter() });
+  genre.items = entries.map((entry) => {
+    const item = old.get(itemKey(kind, entry));
+    if (!item) {
+      const fresh = { id: newId(), ...entry, image: null, review: false, candidates: [], level: 'normal', updatedAt: stampAfter() };
+      markEdits(genre.id, fresh.id, Object.keys(entry));
+      return fresh;
+    }
+    const changed = kind === 'image' ? [] : Object.keys(entry).filter((k) => item[k] !== entry[k]);
+    if (changed.length) { // 同じ問題の答えだけを直した
+      Object.assign(item, entry, { updatedAt: stampAfter(item.updatedAt) });
+      markEdits(genre.id, item.id, changed);
+    }
+    return item;
+  });
   state.genres.set(genre.id, genre);
-  const known = new Set(old.values());
-  genre.items.filter((i) => !known.has(i)).forEach((i) => markEdits(genre.id, i.id, ['name']));
   touchGenre(genre);
   logGenre(existing ? '編集' : '追加', genre);
   return genre;
@@ -300,7 +307,7 @@ export function updateSettings(patch) {
   saveKv('settings');
 }
 
-export const playableItems = (genre) => genre.items.filter((i) => i.image && !i.review);
+export const playableItems = (genre) => genre.items.filter(typeOf(genre) === 'image' ? (i) => i.image && !i.review : (i) => i.text);
 export const genreNameTaken = (name, exceptId) =>
   [...state.genres.values()].some((g) => g.id !== exceptId && normalizeName(g.name) === normalizeName(name));
 
@@ -315,9 +322,11 @@ export function sanitizeGenres(input) {
   return list(input).filter((g) => str(g.name) && str(g.id)).map((g) => ({
     id: str(g.id), name: str(g.name), hint: str(g.hint),
     createdAt: date(g.createdAt), updatedAt: date(g.updatedAt),
+    ...(typeOf(g) !== 'image' && { type: g.type }),
     items: list(g.items).filter((i) => str(i.name)).map((i) => ({
       id: str(i.id) || newId(), name: str(i.name), review: i.review === true, candidates: [],
       level: levelOf(i), updatedAt: i.updatedAt ? date(i.updatedAt) : '',
+      ...(str(i.text) && { text: str(i.text, 500) }),
       image: /^(https?:|data:image\/)/.test(i.image?.url ?? '')
         ? { url: i.image.url, label: str(i.image.label, 500), source: str(i.image.source) } : null,
     })),

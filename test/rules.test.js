@@ -50,7 +50,8 @@ test('ジャンルの編集は名前を登録した人だけで、他人の名�
   ng('A', edit('A', { 'edits/old/i1/name': { uid: 'A', at: 5 } }));
   ng('A', { 'edits/old/i1/name': { uid: 'A', at: { '.sv': 'timestamp' } } });
   ng('A', { 'index/old': { updatedAt: V2, base: 'x', by: 'A' } });
-  ok('A', edit('A', { 'edits/old/i1/name': { uid: 'A', at: { '.sv': 'timestamp' } } }));
+  ng('A', edit('A', { 'edits/old/i1/other': { uid: 'A', at: { '.sv': 'timestamp' } } }));
+  ok('A', edit('A', Object.fromEntries(['name', 'text', 'image', 'level'].map((f) => [`edits/old/i1/${f}`, { uid: 'A', at: { '.sv': 'timestamp' } }]))));
   ng('B', { 'edits/old': null });
 });
 
